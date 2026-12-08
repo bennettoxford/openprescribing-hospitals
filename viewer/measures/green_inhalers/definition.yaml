@@ -11,11 +11,15 @@ why_it_matters: |
 
   The NHS has [committed to reducing its carbon footprint by 80% by 2028 to 2032](https://www.england.nhs.uk/greenernhs/a-net-zero-nhs/), including a shift to lower carbon inhalers. Dry powder inhalers (DPIs) and other newer types of inhalers like soft mist inhalers are less harmful to the environment than traditional metered dose inhalers (MDIs).
 
-  The new propellant HFO-1234ze(E) has a near-zero global warming potential, and MDIs containing this propellant are considered to be [similar to a DPI in terms of greenhouse gas emissions on a per-dose basis](https://doi.org/10.1136/thorax-2022-BTSabstracts.66).
+  Newer propellants, such as HFO-1234ze and HFA-152a, have a lower global warming potential (GWP) than traditional propellants, such as HFA-134a and HFA-227ea. Devices containing HFO-1234ze are considered to have [similar greenhouse gas emissions to a DPI on a per-dose basis](https://doi.org/10.1136/thorax-2022-BTSabstracts.66), and devices containing HFA-152a have been shown to have a [90% reduction in GWP compared with devices containing HFA-134a](https://doi.org/10.1136/bmjresp-2025-004036).
+
+  As hospital medicines data are only available at [virtual medicinal product (VMP)](https://hospitals.openprescribing.net/faq/#what-is-a-vmp) level, we cannot always distinguish between inhalers containing higher- and lower-GWP propellants, as is currently the case for some beclometasone inhalers. We therefore only classify inhalers as lower-GWP where all products within a VMP contain lower-GWP propellants. See [our blog](https://www.bennett.ox.ac.uk/blog/2026/11/changes-to-environmental-inhalers-measures-in-openprescribing-and-openprescribing-hospitals/#openprescribing-hospitals) for more information.
 
   [NICE has produced an inhaler decision aid](https://www.nice.org.uk/guidance/ng245/resources/patient-decision-aid-on-asthma-inhalers-and-climate-change-bts-nice-sign-pdf-13558151917) to facilitate discussion about inhaler options.
-how_is_it_calculated: >
-    We divide the number of MDI (excluding those using the HFO-1234ze(E) propellant) doses by the total number of inhaler doses and then multiply that by 100 to obtain the % each month. We do not include salbutamol inhalers in these calculations or inhalers which are used outside of the management of common respiratory conditions such as asthma or chronic obstructive pulmonary disorder.
+how_is_it_calculated: |
+    We divide the number of MDI doses (excluding those identified as containing lower-GWP propellants) by the total number of inhaler doses and then multiply that by 100 to obtain the % each month. We do not include salbutamol inhalers in these calculations or inhalers which are used outside of the management of common respiratory conditions such as asthma or chronic obstructive pulmonary disease.
+
+    Due to hospital medicines data only being available at VMP level, we are unable to exclude MDIs containing lower-GWP propellants from the numerator where they share a VMP with MDIs containing higher-GWP propellants (e.g. some beclometasone-containing inhalers).
 tags:
     # List relevant categories (e.g. Safety, Prescribing, Monitoring)
     - Greener NHS
@@ -25,9 +29,10 @@ lower_is_better: true
 authored_by: Chris Wood # Name of original author
 checked_by: Richard Croker # Name of clinical/technical reviewer
 first_published: 2025-05-07 # Date of first publication (YYYY-MM-DD)
-date_reviewed: 2026-10-20 # Date of last review (YYYY-MM-DD)
-next_review: 2027-01-20 # Date of next scheduled review (YYYY-MM-DD)
+date_reviewed: 2026-12-08 # Date of last review (YYYY-MM-DD)
+next_review: 2027-12-08 # Date of next scheduled review (YYYY-MM-DD)
 changelog: |
   - 2025-05-07: First published. Authored by Chris Wood, checked by Richard Croker.
   - 2026-10-20: Updated to exclude Trixeo inhaler from numerator as this has low carbon propellant HFO-1234ze(E), updated text to reflect this change. Reviewed by Chris Wood, checked by Vicky Speed.
+  - 2026-12-08: Updated text to include information on the lower-GWP propellant HFA-152a and explain the limitations of identifying lower-GWP inhalers in VMP-level data. Reviewed by Chris Wood, checked by TBC.
 status: published
