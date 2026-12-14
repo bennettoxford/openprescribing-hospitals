@@ -600,7 +600,7 @@
                         {@const type = item.type}
                         <li class="group">
                             <div class="p-3 hover:bg-gray-50 transition-colors duration-150">
-                                <div class="grid grid-cols-[1fr,auto] gap-3">
+                                <div class="grid grid-cols-[1fr_auto] gap-3">
                                     <div class="flex flex-col min-w-0">
                                         <span class="text-sm text-gray-700 break-words">
                                             {data?.name || `${item.code} (${item.type})`}
