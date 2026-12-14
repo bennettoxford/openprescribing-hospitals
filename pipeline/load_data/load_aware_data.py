@@ -3,7 +3,11 @@ import pandas as pd
 from prefect import get_run_logger, task, flow
 from django.db import transaction
 from typing import Dict
-from pipeline.utils.utils import setup_django_environment, fetch_table_data_from_bq
+from pipeline.utils.utils import (
+    setup_django_environment,
+    fetch_table_data_from_bq,
+    none_if_na,
+)
 from pipeline.setup.bq_tables import AWARE_VMP_MAPPING_PROCESSED_TABLE_SPEC
 
 setup_django_environment()
@@ -43,8 +47,8 @@ def load_aware_antibiotics(aware_data: pd.DataFrame) -> Dict[str, int]:
         for _, row in unique_antibiotics.iterrows():
             antibiotic_obj = AWAREAntibiotic(
                 name=row['Antibiotic'],
-                aware_2019=row.get('aware_2019'),
-                aware_2024=row.get('aware_2024')
+                aware_2019=none_if_na(row.get('aware_2019')),
+                aware_2024=none_if_na(row.get('aware_2024')),
             )
             antibiotic_objects.append(antibiotic_obj)
 

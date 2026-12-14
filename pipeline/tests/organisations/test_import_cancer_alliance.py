@@ -107,9 +107,9 @@ class TestEnrichOrganisationsWithCancerAlliance:
         assert result.iloc[0]["cancer_alliance_code"] == "N69"
         assert result.iloc[0]["cancer_alliance"] == "Northern Cancer Alliance"
         assert result.iloc[0]["notes"] == "Some note"
-        assert result.iloc[1]["cancer_alliance_code"] is None
-        assert result.iloc[1]["cancer_alliance"] is None
-        assert result.iloc[1]["notes"] is None
+        assert pd.isna(result.iloc[1]["cancer_alliance_code"])
+        assert pd.isna(result.iloc[1]["cancer_alliance"])
+        assert pd.isna(result.iloc[1]["notes"])
 
     def test_enrich_uses_mapping_for_all_matched_orgs(self):
         df = pd.DataFrame([
@@ -132,6 +132,31 @@ class TestEnrichOrganisationsWithCancerAlliance:
         result = enrich_organisations_with_cancer_alliance(df, ods_ca_mapping)
 
         assert result.iloc[0]["cancer_alliance_code"] == "N69"
-        assert result.iloc[0]["notes"] is None
+        assert pd.isna(result.iloc[0]["notes"])
         assert result.iloc[1]["cancer_alliance_code"] == "N76"
         assert result.iloc[1]["notes"] == "Partners with Humber"
+
+    def test_enrich_handles_missing_ods_code(self):
+        df = pd.DataFrame([
+            {"ods_code": "R0B", "ods_name": "Trust A"},
+            {"ods_code": None, "ods_name": "Missing Code Trust"},
+        ])
+        ods_ca_mapping = {
+            "R0B": {
+                "cancer_alliance_code": "N69",
+                "cancer_alliance_name": "Northern Cancer Alliance",
+                "notes": None,
+            },
+            "nan": {
+                "cancer_alliance_code": "BAD",
+                "cancer_alliance_name": "Should Not Match",
+                "notes": None,
+            },
+        }
+
+        result = enrich_organisations_with_cancer_alliance(df, ods_ca_mapping)
+
+        assert result.iloc[0]["cancer_alliance_code"] == "N69"
+        assert pd.isna(result.iloc[1]["cancer_alliance_code"])
+        assert pd.isna(result.iloc[1]["cancer_alliance"])
+        assert pd.isna(result.iloc[1]["notes"])

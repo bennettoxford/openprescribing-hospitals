@@ -138,6 +138,11 @@ class TestLoadATC:
         assert all(isinstance(atc, dict) for atc in result)
 
         assert result[0]["code"] == "A"
+        assert result[0]["level_1"] == "Alimentary Tract and Metabolism"
+        assert result[0]["level_2"] is None
+        assert result[0]["level_3"] is None
+        assert result[0]["level_4"] is None
+        assert result[0]["level_5"] is None
         assert result[-1]["code"] == "A02AA01"
 
         magnesium_carbonate = next(atc for atc in result if atc["code"] == "A02AA01")
@@ -146,6 +151,39 @@ class TestLoadATC:
         assert magnesium_carbonate["level_3"] == "Antacids"
         assert magnesium_carbonate["level_4"] == "Magnesium Compounds"
         assert magnesium_carbonate["level_5"] == "Magnesium Carbonate"
+
+    def test_transform_atc_codes_handles_missing_name_and_code(self):
+        df = pd.DataFrame(
+            {
+                "atc_code": ["A", None],
+                "atc_name": [None, "Missing Code"],
+                "anatomical_main_group": ["Group A", None],
+                "therapeutic_subgroup": [None, None],
+                "pharmacological_subgroup": [None, None],
+                "chemical_subgroup": [None, None],
+                "chemical_substance": [None, None],
+            }
+        )
+
+        result = transform_atc_codes(df)
+
+        assert len(result) == 1
+        assert result[0]["code"] == "A"
+        assert result[0]["name"] == ""
+        assert result[0]["level_1"] == "Group A"
+        assert result[0]["level_2"] is None
+
+    @pytest.mark.django_db
+    def test_transform_and_load_atc_codes_preserves_nulls(self, sample_atc_data):
+        transformed = transform_atc_codes(sample_atc_data)
+        load_atc_codes(transformed)
+
+        level1_atc = ATC.objects.get(code="A")
+        assert level1_atc.level_1 == "Alimentary Tract and Metabolism"
+        assert level1_atc.level_2 is None
+        assert level1_atc.level_3 is None
+        assert level1_atc.level_4 is None
+        assert level1_atc.level_5 is None
 
     @pytest.mark.django_db
     def test_load_atc_codes_with_real_db(self, sample_transformed_data):

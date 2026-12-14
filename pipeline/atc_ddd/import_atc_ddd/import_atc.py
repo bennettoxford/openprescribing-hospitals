@@ -73,7 +73,7 @@ def convert_atc_name(name: str) -> Optional[str]:
     Returns:
         The converted name or None if input is None
     """
-    if name is None:
+    if pd.isna(name):
         return None
 
     name = name.strip()
@@ -168,7 +168,7 @@ def process_atc_data(
 
     atc_df = atc_df.copy()
 
-    atc_df.loc[:, 'atc_comment'] = atc_df['atc_comment'].apply(lambda x: None if pd.isna(x) or not str(x).strip() else str(x).strip())
+    atc_df['atc_comment'] = atc_df['atc_comment'].apply(lambda x: None if pd.isna(x) or not str(x).strip() else str(x).strip())
     
     def get_comment(existing_comment, new_comment):
         """Get comment: replace with new comment if present, otherwise keep existing"""
@@ -248,7 +248,7 @@ def add_atc_hierarchy(atc_df: pd.DataFrame) -> None:
         level = row['atc_level']
         code = row['atc_code']
         
-        if level is None:
+        if pd.isna(level):
             continue
             
         # Level 1+: Anatomical main group

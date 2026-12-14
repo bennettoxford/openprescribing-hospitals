@@ -4,7 +4,11 @@ import numpy as np
 from prefect import get_run_logger, task, flow
 from django.db import transaction, connection
 from typing import Dict
-from pipeline.utils.utils import setup_django_environment, fetch_table_data_from_bq
+from pipeline.utils.utils import (
+    setup_django_environment,
+    fetch_table_data_from_bq,
+    none_if_na,
+)
 from pipeline.setup.bq_tables import (
     VMP_TABLE_SPEC,
     WHO_ROUTES_OF_ADMINISTRATION_TABLE_SPEC,
@@ -172,7 +176,7 @@ def load_amps(vmp_data: pd.DataFrame) -> Dict[str, int]:
             for amp in row["amps"]:
                 amp_code = amp.get("amp_code")
                 amp_name = amp.get("amp_name")
-                avail_restrict = amp.get("avail_restrict")
+                avail_restrict = none_if_na(amp.get("avail_restrict"))
 
                 if isinstance(amp, dict) and amp_code and amp_name:
                     amp_entries[amp_code] = {
@@ -277,7 +281,7 @@ def load_ont_form_routes(
 
         ont_form_route_objects = []
         for route_name, route_code in route_entries.items():
-            who_route_code = dmd_to_who_route.get(route_name)
+            who_route_code = none_if_na(dmd_to_who_route.get(route_name))
             who_route_id = (
                 who_route_mapping.get(who_route_code) if who_route_code else None
             )
@@ -331,20 +335,30 @@ def load_vmps(
             )
 
             # Use basis unit quantities where available, fallback to original
-            udfs_value = row.get("udfs_basis_quantity") if pd.notna(row.get("udfs_basis_quantity")) else row.get("udfs")
-            udfs_uom_value = row.get("udfs_basis_uom") if pd.notna(row.get("udfs_basis_uom")) else row.get("udfs_uom")
-            unit_dose_uom_value = row.get("unit_dose_basis_uom") if pd.notna(row.get("unit_dose_basis_uom")) else row.get("unit_dose_uom")
+            udfs_value = none_if_na(
+                row.get("udfs_basis_quantity") if pd.notna(row.get("udfs_basis_quantity")) else row.get("udfs")
+            )
+            udfs_uom_value = none_if_na(
+                row.get("udfs_basis_uom") if pd.notna(row.get("udfs_basis_uom")) else row.get("udfs_uom")
+            )
+            unit_dose_uom_value = none_if_na(
+                row.get("unit_dose_basis_uom") if pd.notna(row.get("unit_dose_basis_uom")) else row.get("unit_dose_uom")
+            )
 
             special_value = row.get("special", False)
             if pd.isna(special_value):
                 special_value = False
 
+            df_ind_value = none_if_na(row.get("df_ind"))
+            if df_ind_value is None:
+                df_ind_value = "Not applicable"
+
             vmp_obj = VMP(
                 code=vmp_code,
                 name=row["vmp_name"],
                 vtm_id=vtm_id,
-                bnf_code=row.get("bnf_code"),
-                df_ind=row.get("df_ind"),
+                bnf_code=none_if_na(row.get("bnf_code")),
+                df_ind=df_ind_value,
                 udfs=udfs_value,
                 udfs_uom=udfs_uom_value,
                 unit_dose_uom=unit_dose_uom_value,
@@ -516,22 +530,22 @@ def load_vmp_ingredient_strengths(
                         
                         if ingredient_id:
                             # Use basis unit quantities where available, fallback to original
-                            strnt_nmrtr_val = (
+                            strnt_nmrtr_val = none_if_na(
                                 ing.get("strnt_nmrtr_basis_val") 
                                 if pd.notna(ing.get("strnt_nmrtr_basis_val"))
                                 else ing.get("strnt_nmrtr_val")
                             )
-                            strnt_nmrtr_uom_name = (
+                            strnt_nmrtr_uom_name = none_if_na(
                                 ing.get("strnt_nmrtr_basis_uom")
                                 if pd.notna(ing.get("strnt_nmrtr_basis_uom"))
                                 else ing.get("strnt_nmrtr_uom_name")
                             )
-                            strnt_dnmtr_val = (
+                            strnt_dnmtr_val = none_if_na(
                                 ing.get("strnt_dnmtr_basis_val")
                                 if pd.notna(ing.get("strnt_dnmtr_basis_val"))
                                 else ing.get("strnt_dnmtr_val")
                             )
-                            strnt_dnmtr_uom_name = (
+                            strnt_dnmtr_uom_name = none_if_na(
                                 ing.get("strnt_dnmtr_basis_uom")
                                 if pd.notna(ing.get("strnt_dnmtr_basis_uom"))
                                 else ing.get("strnt_dnmtr_uom_name")
@@ -544,8 +558,8 @@ def load_vmp_ingredient_strengths(
                                 strnt_nmrtr_uom_name=strnt_nmrtr_uom_name,
                                 strnt_dnmtr_val=strnt_dnmtr_val,
                                 strnt_dnmtr_uom_name=strnt_dnmtr_uom_name,
-                                basis_of_strength_type=ing.get("basis_of_strength_type"),
-                                basis_of_strength_name=ing.get("basis_of_strength_name"),
+                                basis_of_strength_type=none_if_na(ing.get("basis_of_strength_type")),
+                                basis_of_strength_name=none_if_na(ing.get("basis_of_strength_name")),
                             )
                             strength_objects.append(strength_obj)
 

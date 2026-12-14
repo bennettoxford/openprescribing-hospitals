@@ -351,6 +351,35 @@ class TestLoadVMPVTM:
         assert "Test AMP 3" in [a.name for a in vmp2.amps.all()]
 
     @pytest.mark.django_db
+    def test_load_vmps_missing_nullable_fields_stored_as_null(self):
+        df = pd.DataFrame(
+            {
+                "vmp_code": ["12345", "67890"],
+                "vmp_name": ["Drug With Fields", "Drug With Nulls"],
+                "vtm_code": ["VTM123", None],
+                "bnf_code": ["0101010", None],
+                "df_ind": ["1", None],
+                "udfs": [5.0, None],
+                "udfs_uom": ["mg", None],
+                "unit_dose_uom": ["tablet", None],
+                "ingredients": [[], []],
+                "ont_form_routes": [[], []],
+                "atcs": [[], []],
+                "amps": [[], []],
+            }
+        )
+
+        load_vmps(df, {}, {}, {}, {}, {})
+
+        vmp_nulls = VMP.objects.get(code="67890")
+        assert vmp_nulls.vtm is None
+        assert vmp_nulls.bnf_code is None
+        assert vmp_nulls.df_ind == "Not applicable"
+        assert vmp_nulls.udfs is None
+        assert vmp_nulls.udfs_uom is None
+        assert vmp_nulls.unit_dose_uom is None
+
+    @pytest.mark.django_db
     def test_load_vmp_ingredient_strengths(self, sample_vmp_data):
         
         vtms = VTM.objects.bulk_create(

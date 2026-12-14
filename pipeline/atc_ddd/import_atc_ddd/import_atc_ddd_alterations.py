@@ -273,45 +273,41 @@ def process_ddd_alterations(dfs: dict, implementation_year: int) -> pd.DataFrame
     previous_ddd_unit_column_index = (
         ddd_alterations_df.columns.get_loc('Previous DDD') + 1
     )
-    ddd_alterations_df.rename(
+    ddd_alterations_df = ddd_alterations_df.rename(
         columns={
             ddd_alterations_df.columns[previous_ddd_unit_column_index]:
             'Previous DDD unit'
-        },
-        inplace=True
+        }
     )
 
     new_ddd_unit_column_index = (
         ddd_alterations_df.columns.get_loc('New DDD') + 1
     )
-    ddd_alterations_df.rename(
+    ddd_alterations_df = ddd_alterations_df.rename(
         columns={
             ddd_alterations_df.columns[new_ddd_unit_column_index]:
             'New DDD unit'
-        },
-        inplace=True
+        }
     )
 
     previous_route_column_index = (
         ddd_alterations_df.columns.get_loc('Previous DDD') + 2
     )
-    ddd_alterations_df.rename(
+    ddd_alterations_df = ddd_alterations_df.rename(
         columns={
             ddd_alterations_df.columns[previous_route_column_index]:
             'Previous route'
-        },
-        inplace=True
+        }
     )
 
     new_route_column_index = (
         ddd_alterations_df.columns.get_loc('New DDD') + 2
     )
-    ddd_alterations_df.rename(
+    ddd_alterations_df = ddd_alterations_df.rename(
         columns={
             ddd_alterations_df.columns[new_route_column_index]:
             'New route'
-        },
-        inplace=True
+        }
     )
 
     automatic_comment = 'DDD alteration'
@@ -454,8 +450,9 @@ def import_atc_ddd_alterations():
                 year_atc_dfs.append(atc_level_df)
 
             if year_atc_dfs:
+                year_atc_dfs_clean = [df.dropna(axis=1, how='all') for df in year_atc_dfs]
                 year_combined = pd.concat(
-                    year_atc_dfs, ignore_index=True
+                    year_atc_dfs_clean, ignore_index=True
                 )
                 all_atc_dfs.append(year_combined)
                 logger.info(

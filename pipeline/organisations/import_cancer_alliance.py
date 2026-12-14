@@ -79,7 +79,7 @@ def enrich_organisations_with_cancer_alliance(
     notes_list = []
     for _, row in df.iterrows():
         ods = row.get("ods_code")
-        ca = ods_ca_mapping.get(str(ods).strip()) if ods else None
+        ca = ods_ca_mapping.get(str(ods).strip()) if pd.notna(ods) and str(ods).strip() else None
         if ca:
             codes.append(ca["cancer_alliance_code"])
             names.append(ca["cancer_alliance_name"])

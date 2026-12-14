@@ -310,7 +310,7 @@ class TestProcessATCData:
         assert len(result_df) == 4  # Original 3 + 1 new
         new_row = result_df[result_df['atc_code'] == 'N01AA01'].iloc[0]
         assert new_row['atc_name'] == 'New Substance'
-        assert new_row['atc_comment'] is None
+        assert pd.isna(new_row['atc_comment'])
 
     @patch('pipeline.atc_ddd.import_atc_ddd.import_atc.get_run_logger')
     def test_process_atc_data_add_new_codes_with_comment(self, mock_logger, sample_atc_df):
@@ -361,7 +361,7 @@ class TestProcessATCData:
         updated_row = result_df[result_df['atc_code'] == 'A01AA99']
         assert len(updated_row) == 1
         assert updated_row.iloc[0]['atc_name'] == 'Updated Substance Name'
-        assert updated_row.iloc[0]['atc_comment'] is None
+        assert pd.isna(updated_row.iloc[0]['atc_comment'])
         assert 'A01AA01' not in result_df['atc_code'].values
 
     @patch('pipeline.atc_ddd.import_atc_ddd.import_atc.get_run_logger')
@@ -448,10 +448,32 @@ class TestProcessATCData:
         
         result_df = process_atc_data(test_df, {}, {}, {})
         
-        assert result_df[result_df['atc_code'] == 'A01AA01']['atc_comment'].iloc[0] is None
-        assert result_df[result_df['atc_code'] == 'A01AA02']['atc_comment'].iloc[0] is None
+        assert pd.isna(result_df[result_df['atc_code'] == 'A01AA01']['atc_comment'].iloc[0])
+        assert pd.isna(result_df[result_df['atc_code'] == 'A01AA02']['atc_comment'].iloc[0])
         assert result_df[result_df['atc_code'] == 'A01AA03']['atc_comment'].iloc[0] == 'Test Comment'
-        assert result_df[result_df['atc_code'] == 'A01AA04']['atc_comment'].iloc[0] is None
+        assert pd.isna(result_df[result_df['atc_code'] == 'A01AA04']['atc_comment'].iloc[0])
+
+    @patch('pipeline.atc_ddd.import_atc_ddd.import_atc.get_run_logger')
+    def test_missing_atc_name_handling(self, mock_logger):
+        mock_logger.return_value = Mock()
+
+        test_df = pd.DataFrame([
+            {
+                'atc_code': 'A01AA01',
+                'atc_name': 'test substance',
+                'atc_comment': None
+            },
+            {
+                'atc_code': 'A01AA02',
+                'atc_name': None,
+                'atc_comment': None
+            }
+        ])
+
+        result_df = process_atc_data(test_df, {}, {}, {})
+
+        assert result_df[result_df['atc_code'] == 'A01AA01']['atc_name'].iloc[0] == 'Test Substance'
+        assert pd.isna(result_df[result_df['atc_code'] == 'A01AA02']['atc_name'].iloc[0])
 
     @patch('pipeline.atc_ddd.import_atc_ddd.import_atc.get_run_logger')
     def test_comment_combination_with_alterations(self, mock_logger):
