@@ -512,7 +512,7 @@
 
             <div class="relative flex-1 min-w-0 w-full rounded-md border border-gray-200 {isOpen ? 'rounded-b-none' : ''} {isOpen && overlayMode ? 'overflow-visible' : 'overflow-hidden'} focus-within:ring-2 focus-within:ring-inset focus-within:ring-oxford-500 focus-within:border-oxford-500">
                 <div class="flex rounded-t-md overflow-hidden">
-                    <div class="relative flex-grow flex items-stretch min-w-0">
+                    <div class="relative grow flex items-stretch min-w-0">
                         <input type="text" bind:this={searchInputRef} bind:value={searchTerm} on:focus={() => !disabled && (isOpen = true)} on:input={() => !disabled && (isOpen = true)} on:keydown={handleSearchKeydown} placeholder={placeholderText} disabled={disabled} class="w-full h-full min-h-0 py-2 pl-2.5 pr-8 border-0 focus:outline-none placeholder:text-gray-400 text-gray-900 text-sm {disabled ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'bg-white'}" />
                         <button type="button" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors {disabled ? 'hidden' : ''}" on:click|stopPropagation={() => searchTerm = ''} aria-label="Clear search">{#if searchTerm}<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>{/if}</button>
                     </div>
@@ -528,7 +528,7 @@
             <div class="bg-white border border-gray-200 border-t-0
                         rounded-b-lg shadow-lg flex flex-col max-h-72 min-w-0 overflow-x-hidden
                         {overlayMode ? 'absolute top-full left-0 right-0 -mt-px z-[996]' : 'w-full max-w-full'}">
-                <div class="flex-grow overflow-y-auto overflow-x-hidden min-w-0 divide-y divide-gray-200 text-sm"
+                <div class="grow overflow-y-auto overflow-x-hidden min-w-0 divide-y divide-gray-200 text-sm"
                     bind:this={listContainer}
                     on:scroll={updateScrollButtonVisibility}>
                     
@@ -648,7 +648,7 @@
                 <div class="py-2 px-3 border-t border-gray-200 flex bg-gray-50">
                     <div class="w-20"></div>
                     
-                    <div class="flex-grow flex justify-center">
+                    <div class="grow flex justify-center">
                         {#if showScrollTop}
                             <button
                                 type="button"

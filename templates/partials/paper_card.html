@@ -18,7 +18,7 @@
     {% endif %}
     
     {% if small %}
-    <div class="aspect-w-16 aspect-h-9">
+    <div class="aspect-video">
         {% if paper.image %}
             <img src="{{ paper.image }}" alt="{{ paper.title }}" class="w-full h-full object-cover">
         {% else %}
@@ -48,7 +48,7 @@
                 
                 {% if paper.tags %}
                     {% for tag in paper.tags %}
-                        <span class="inline-flex flex-shrink-0 items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">
+                        <span class="inline-flex shrink-0 items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">
                             {{ tag }}
                         </span>
                     {% endfor %}

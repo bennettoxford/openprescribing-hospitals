@@ -75,7 +75,7 @@
           </div>
         </div>
       {/if}
-      <div class="p-4 text-gray-600 flex-grow">
+      <div class="p-4 text-gray-600 grow">
         <div class="prose prose-sm max-w-none line-clamp-3">{measure.description || ''}</div>
       </div>
       <div class="px-4 pb-4">

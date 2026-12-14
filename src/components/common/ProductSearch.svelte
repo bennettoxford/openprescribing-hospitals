@@ -460,7 +460,7 @@
                                                         <span class="text-sm">{item.name}</span>
                                                         
                                                         {#if item.hierarchy_path && item.hierarchy_path.length > 1}
-                                                            <div class="flex-shrink-0">
+                                                            <div class="shrink-0">
                                                                 <button
                                                                     type="button"
                                                                     class="text-xs text-gray-600 hover:text-gray-800 flex items-center gap-1"
@@ -487,7 +487,7 @@
                                                         <div class="mt-2">
                                                             {#each item.hierarchy_path as pathItem, index}
                                                                 <div class="flex items-start text-xs text-gray-600 mb-1" style="padding-left: {index * 16}px;">
-                                                                    <div class="w-3 h-3 border-l border-b border-gray-400 mr-2 flex-shrink-0 mt-1"></div>
+                                                                    <div class="w-3 h-3 border-l border-b border-gray-400 mr-2 shrink-0 mt-1"></div>
                                                                     <span title={pathItem} class="leading-relaxed break-words {index === item.hierarchy_path.length - 1 ? 'font-bold' : ''}">{pathItem}</span>
                                                                 </div>
                                                             {/each}
@@ -549,7 +549,7 @@
                     {/if}
                     <div class="py-2 px-3 border-t border-gray-200 flex items-center gap-2 bg-gray-50">
                         <div class="w-20 shrink-0"></div>
-                        <div class="flex-grow flex justify-center min-h-[2.25rem] items-center">
+                        <div class="grow flex justify-center min-h-[2.25rem] items-center">
                             {#if showResultList && showScrollTop}
                                 <button
                                     type="button"

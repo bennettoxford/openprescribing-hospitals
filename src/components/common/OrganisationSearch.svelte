@@ -351,7 +351,7 @@
             </div>
 
             <div class="flex">
-                <div class="relative flex-grow">
+                <div class="relative grow">
                     <input
                         type="text"
                         bind:value={searchTerm}
@@ -392,7 +392,7 @@
             <div class="absolute top-[calc(100%_-_1px)] left-0 right-0 bg-white border border-gray-300 
                         rounded-md rounded-t-none shadow-lg z-[996] flex flex-col max-h-72"
                  class:absolute={overlayMode}>
-                <div class="flex-grow overflow-y-auto divide-y divide-gray-200"
+                <div class="grow overflow-y-auto divide-y divide-gray-200"
                     bind:this={listContainer}
                     on:scroll={updateScrollButtonVisibility}>
                     
@@ -520,7 +520,7 @@
                 <div class="py-2 px-3 border-t border-gray-200 flex bg-gray-50">
                     <div class="w-20"></div>
                     
-                    <div class="flex-grow flex justify-center">
+                    <div class="grow flex justify-center">
                         {#if showScrollTop}
                             <button
                                 type="button"

@@ -255,7 +255,7 @@
                                         {#if checkedVMPs[vmp.vmp] && Object.values(checkedVMPs).filter(Boolean).length === 1}
                                             <div class="absolute z-[9999] scale-0 transition-all duration-100 origin-right transform 
                                                         group-hover:scale-100 w-[200px] right-[calc(100%+0.5rem)] top-1/2 -translate-y-1/2
-                                                        rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 p-4">
+                                                        rounded-md shadow-lg bg-white ring-1 ring-black/5 p-4">
                                                 <p class="text-sm text-gray-500">
                                                     At least one product must remain selected for analysis
                                                 </p>

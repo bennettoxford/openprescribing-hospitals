@@ -328,7 +328,7 @@
                         <div class="p-4 border-b border-gray-100">
                             <div class="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
                         </div>
-                        <div class="p-2 flex-grow min-h-0" style="height: 280px;">
+                        <div class="p-2 grow min-h-0" style="height: 280px;">
                             <div class="w-full h-full bg-gray-200 rounded animate-pulse"></div>
                         </div>
                         <div class="p-6 pt-2">

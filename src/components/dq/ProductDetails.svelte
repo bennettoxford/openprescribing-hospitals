@@ -513,7 +513,7 @@
                                 </button>
                                 <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                                             group-hover:scale-100 w-[240px] left-0 -translate-x-1/2 -ml-1 sm:translate-x-0 sm:left-full sm:-ml-1 top-3 rounded-md shadow-lg bg-white 
-                                            ring-1 ring-black ring-opacity-5 p-4">
+                                            ring-1 ring-black/5 p-4">
                                   <p class="text-sm text-gray-500">
                                     A product is identified as unlicensed if all of it's AMPs are unlicensed. See the <a href="/faq/#how-do-we-identify-if-a-vmp-is-unlicensed" class="underline font-semibold" target="_blank" rel="noopener noreferrer">FAQs</a> for more.
                                   </p>
@@ -606,7 +606,7 @@
                               </button>
                               <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                                           group-hover:scale-100 w-[280px] -translate-x-1/2 left-1/2 top-3 rounded-md shadow-lg bg-white 
-                                          ring-1 ring-black ring-opacity-5 p-4">
+                                          ring-1 ring-black/5 p-4">
                                 <p class="text-sm text-gray-500">
                                   This section shows the available quantity measures for this product. See the <a href="/faq/#data-contents" class="underline font-semibold" target="_blank">FAQs</a> for more details.
                                 </p>

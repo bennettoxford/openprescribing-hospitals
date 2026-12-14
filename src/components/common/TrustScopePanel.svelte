@@ -528,7 +528,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/4 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             Trust type is a classification of NHS trusts by the kind of services they provide, such as Acute, Mental Health, Community, or Ambulance. Every trust has a single type.
@@ -654,7 +654,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/2 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             Cancer Alliances are regional groupings for cancer care.
@@ -741,7 +741,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/2 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             The Shelford Group is a collaboration of ten large teaching and research NHS hospital trusts in England.

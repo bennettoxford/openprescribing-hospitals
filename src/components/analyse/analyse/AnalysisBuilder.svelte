@@ -587,7 +587,7 @@
                 </button>
                 <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                             group-hover:scale-100 w-[250px] -translate-x-1/2 left-1/2 top-5 rounded-md shadow-lg bg-white 
-                            ring-1 ring-black ring-opacity-5 p-4">
+                            ring-1 ring-black/5 p-4">
                   <p class="text-sm text-gray-500">
                       Search for and select products to include to analyse. You can select individual products
                       or groups of products by ingredient, product group, or ATC code. See <a href="/faq/#which-medicines-and-devices-are-included" class="underline font-semibold" target="_blank">the FAQs</a> for more information of what products are available.

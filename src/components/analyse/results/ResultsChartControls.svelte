@@ -91,7 +91,7 @@
                             </button>
                             <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform
                                         group-hover:scale-100 w-[280px] -translate-x-1/2 left-1/2 sm:-translate-x-full sm:left-5 top-5 rounded-md shadow-lg bg-white
-                                        ring-1 ring-black ring-opacity-5 p-4">
+                                        ring-1 ring-black/5 p-4">
                                 <p class="text-sm text-gray-500">
                                     {#if percentilesDisabled}
                                         Percentiles are disabled when there are fewer than 30 trusts in the filtered cohort. All in-scope trusts are shown individually.
