@@ -31,7 +31,7 @@
 
 <div class="flex flex-col h-full measure-card" data-measure-slug={measure.slug} data-tag-slugs={measure.tag_slugs}>
   <div class="relative h-full">
-    <div class="rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full border border-gray-100 {cardClass || 'bg-white'}">
+    <div class="rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col h-full border border-gray-100 {cardClass || 'bg-white'}">
       {#if measure.is_new}
         <div class="absolute -top-3 -right-3 z-10">
           <span class="inline-flex items-center justify-center text-4xl" aria-label="New measure">🆕</span>

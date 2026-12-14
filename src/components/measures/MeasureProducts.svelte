@@ -66,7 +66,7 @@
 
 </script>
 
-<div class="border border-gray-200 rounded-lg shadow-sm my-4 overflow-hidden">
+<div class="border border-gray-200 rounded-lg shadow-xs my-4 overflow-hidden">
     <div class="px-4 py-3 bg-white">
         <div class="mb-2 lg:flex lg:justify-between lg:items-center lg:gap-2">
             <h3 class="text-lg font-semibold text-gray-800">{title}</h3>

@@ -105,7 +105,7 @@
   data-group-count={count}
 >
   <div class="relative h-full">
-    <div class="rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full border-2 border-oxford-200 {cardClass || 'bg-white'}">
+    <div class="rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col h-full border-2 border-oxford-200 {cardClass || 'bg-white'}">
       {#if anyNew}
         <div class="absolute -top-3 -right-3 z-10">
           <span class="inline-flex items-center justify-center text-4xl" aria-label="New measure">🆕</span>

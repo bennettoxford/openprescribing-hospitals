@@ -327,7 +327,7 @@
                             }
                         }
                     }}
-                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-oxford-500 pr-8 placeholder:text-sm
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-oxford-500 pr-8 placeholder:text-sm
                            {resultsPanelOpen ? 'rounded-b-none' : ''}"
                 />
                 {#if isLoading}
@@ -594,7 +594,7 @@
                         Deselect all
                     </button>
                 </div>
-                <ul class="bg-white border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
+                <ul class="bg-white border border-gray-200 rounded-lg shadow-xs divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
                     {#each selectedItemsWithData as {item, data}}
                         {@const code = item.code}
                         {@const type = item.type}

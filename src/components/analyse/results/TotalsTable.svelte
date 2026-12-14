@@ -199,7 +199,7 @@
     
     <div class="overflow-x-auto">
         <div class="max-h-96 overflow-y-auto relative">
-            <table class="min-w-full bg-white border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+            <table class="min-w-full bg-white border border-gray-300 shadow-xs rounded-lg overflow-hidden">
                 <thead class="bg-gray-200 text-gray-600 text-sm leading-normal sticky top-0 z-10">
                     <tr>
                         {#if selectedMode !== 'national'}

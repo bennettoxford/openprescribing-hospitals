@@ -53,7 +53,7 @@
               <button
                 type="button"
                 aria-label="Close modal"
-                class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="text-gray-400 hover:text-gray-600 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 on:click={() => isOpen = false}
               >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

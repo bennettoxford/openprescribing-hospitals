@@ -397,7 +397,7 @@
                     on:scroll={updateScrollButtonVisibility}>
                     
                     {#if groupedItems.selected.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('selected')}
@@ -440,7 +440,7 @@
                     {/if}
                     
                     {#if groupedItems.unselected.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('unselected')}
@@ -484,7 +484,7 @@
                     {/if}
                     
                     {#if groupedItems.unselectable.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('unselectable')}

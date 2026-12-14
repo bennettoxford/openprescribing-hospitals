@@ -329,7 +329,7 @@
   </div>
 </div>
 
-<div class="mt-8 border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+<div class="mt-8 border border-gray-300 shadow-xs rounded-lg overflow-hidden">
   <div class="px-4 py-5 bg-white">
 
     {#if isLoading}
@@ -358,7 +358,7 @@
       <div class="overflow-x-auto">
         <div class="overflow-y-auto max-h-[80rem] space-y-4">
           {#each Object.entries(groupedProducts) as [vtmName, group]}
-            <div class="rounded-md border border-gray-300 shadow-sm overflow-hidden bg-white">
+            <div class="rounded-md border border-gray-300 shadow-xs overflow-hidden bg-white">
               <!-- VTM Header -->
               <button 
                 on:click={() => toggleGroupExpansion(vtmName)}
@@ -506,7 +506,7 @@
                             <div class="flex items-center gap-1">
                               <span class="text-sm font-medium whitespace-nowrap">Unlicensed:</span>
                               <div class="relative inline-block group ml-2">
-                                <button type="button" aria-label="Unlicensed status information" class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
+                                <button type="button" aria-label="Unlicensed status information" class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
                                   <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                                   </svg>
@@ -599,7 +599,7 @@
                           <div class="flex items-center border-b border-gray-200 pb-2">
                             <h4 class="text-sm font-semibold text-gray-900">Quantity Information</h4>
                             <div class="relative inline-block group ml-2">
-                              <button type="button" aria-label="Quantity information details" class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
+                              <button type="button" aria-label="Quantity information details" class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
                                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                   <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                                 </svg>

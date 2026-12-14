@@ -44,7 +44,7 @@
         {% if error_code != "500" %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
             <a href="{% url 'viewer:index' %}" 
-               class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
+               class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Home</h3>
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-oxford-50 group-hover:bg-oxford-100 transition-colors">
@@ -58,7 +58,7 @@
 
             {% if error_code == "403" %}
             <a href="{% url 'viewer:login' %}" 
-               class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
+               class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Login</h3>
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-oxford-50 group-hover:bg-oxford-100 transition-colors">
@@ -71,7 +71,7 @@
             </a>
             {% else %}
             <a href="{% url 'viewer:analyse' %}" 
-               class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
+               class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Analyse</h3>
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-oxford-50 group-hover:bg-oxford-100 transition-colors">
@@ -85,7 +85,7 @@
             {% endif %}
 
             <a href="{% url 'viewer:faq' %}" 
-               class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
+               class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">FAQ</h3>
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-oxford-50 group-hover:bg-oxford-100 transition-colors">
@@ -98,7 +98,7 @@
             </a>
 
             <a href="{% url 'viewer:contact' %}" 
-               class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
+               class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Contact</h3>
                     <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-oxford-50 group-hover:bg-oxford-100 transition-colors">

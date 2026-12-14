@@ -433,7 +433,7 @@
                     {/if}
                 </div>
                 <div class="relative inline-block">
-                    <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-oxford-500 focus:ring-offset-0 {disabled ? 'opacity-50 cursor-not-allowed bg-gray-100 text-gray-500 border-gray-200' : ''} {filterDropdownOpen || hasFilterSelection ? 'bg-oxford-50 text-oxford-700 border-oxford-200' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}" on:click={() => !disabled && (filterDropdownOpen = !filterDropdownOpen)} disabled={disabled} aria-haspopup="listbox" aria-expanded={filterDropdownOpen} aria-label="Filter by trust type, region, ICB, cancer alliance, and Shelford Group">
+                    <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium border transition-colors focus:outline-hidden focus:ring-2 focus:ring-oxford-500 focus:ring-offset-0 {disabled ? 'opacity-50 cursor-not-allowed bg-gray-100 text-gray-500 border-gray-200' : ''} {filterDropdownOpen || hasFilterSelection ? 'bg-oxford-50 text-oxford-700 border-oxford-200' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}" on:click={() => !disabled && (filterDropdownOpen = !filterDropdownOpen)} disabled={disabled} aria-haspopup="listbox" aria-expanded={filterDropdownOpen} aria-label="Filter by trust type, region, ICB, cancer alliance, and Shelford Group">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
                         <span>Filters</span>
                         {#if hasFilterSelection}
@@ -513,7 +513,7 @@
             <div class="relative flex-1 min-w-0 w-full rounded-md border border-gray-200 {isOpen ? 'rounded-b-none' : ''} {isOpen && overlayMode ? 'overflow-visible' : 'overflow-hidden'} focus-within:ring-2 focus-within:ring-inset focus-within:ring-oxford-500 focus-within:border-oxford-500">
                 <div class="flex rounded-t-md overflow-hidden">
                     <div class="relative grow flex items-stretch min-w-0">
-                        <input type="text" bind:this={searchInputRef} bind:value={searchTerm} on:focus={() => !disabled && (isOpen = true)} on:input={() => !disabled && (isOpen = true)} on:keydown={handleSearchKeydown} placeholder={placeholderText} disabled={disabled} class="w-full h-full min-h-0 py-2 pl-2.5 pr-8 border-0 focus:outline-none placeholder:text-gray-400 text-gray-900 text-sm {disabled ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'bg-white'}" />
+                        <input type="text" bind:this={searchInputRef} bind:value={searchTerm} on:focus={() => !disabled && (isOpen = true)} on:input={() => !disabled && (isOpen = true)} on:keydown={handleSearchKeydown} placeholder={placeholderText} disabled={disabled} class="w-full h-full min-h-0 py-2 pl-2.5 pr-8 border-0 focus:outline-hidden placeholder:text-gray-400 text-gray-900 text-sm {disabled ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'bg-white'}" />
                         <button type="button" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors {disabled ? 'hidden' : ''}" on:click|stopPropagation={() => searchTerm = ''} aria-label="Clear search">{#if searchTerm}<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>{/if}</button>
                     </div>
                     <div class="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] py-1.5 px-1.5 sm:px-2 border-l border-gray-200 text-center shrink-0 {hasSelection ? 'bg-oxford-50' : 'bg-gray-50'}">
@@ -533,7 +533,7 @@
                     on:scroll={updateScrollButtonVisibility}>
                     
                     {#if groupedItems.selected.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('selected')}
@@ -575,7 +575,7 @@
                         {/if}
                     {/if}
                     {#if groupedItems.unselected.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('unselected')}
@@ -616,7 +616,7 @@
                         {/if}
                     {/if}
                     {#if groupedItems.unselectable.length > 0}
-                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
+                        <div class="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-xs">
                             <button 
                                 class="w-full py-1.5 px-2 text-left flex justify-between items-center hover:bg-gray-100 transition-colors"
                                 on:click={() => toggleSection('unselectable')}

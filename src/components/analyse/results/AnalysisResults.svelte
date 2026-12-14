@@ -538,7 +538,7 @@
                 </div>
             {:else if selectedData.length > 0}
                 <div class="space-y-2 p-6">
-                    <section class="bg-white rounded-lg p-2 border-2 border-oxford-300 shadow-sm">
+                    <section class="bg-white rounded-lg p-2 border-2 border-oxford-300 shadow-xs">
                         <ProductsTable {vmps} {excludedVmps} on:dataFiltered={handleFilteredData} />
                         {#if isFilteredScope && availableTrusts.length > 0}
                             <div class="mx-4 border-t border-gray-200">
@@ -580,7 +580,7 @@
                                         {#if $resultsStore.excludedTrusts && $resultsStore.excludedTrusts.length > 0}
                                             <button
                                                 type="button"
-                                                class="text-blue-600 hover:text-blue-800 underline text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded"
+                                                class="text-blue-600 hover:text-blue-800 underline text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded"
                                                 on:click={() => showTrustCountDetails = !showTrustCountDetails}
                                             >
                                                 ({showTrustCountDetails ? 'hide' : 'show'} excluded trusts)
