@@ -71,3 +71,6 @@ jobs:
 
     - name: Run JavaScript tests
       run: npm run test:run
+
+    - name: Build frontend assets
+      run: npm run build
