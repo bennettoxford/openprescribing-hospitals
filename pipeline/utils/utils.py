@@ -199,6 +199,13 @@ def get_quantity_months():
     return [d.strftime("%Y-%m-%d") for d in dates]
 
 
+def none_if_na(value):
+    """Convert scalar pandas missing values (NaN, pd.NA, pd.NaT, None) to None."""
+    if pd.api.types.is_scalar(value) and pd.isna(value):
+        return None
+    return value
+
+
 def sparse_to_dense(sparse_array, months, accumulate=False):
     """Convert [[date, qty], ...] to [qty0, qty1, ...] aligned to months."""
     month_to_idx = {m: i for i, m in enumerate(months)}
