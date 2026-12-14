@@ -213,7 +213,7 @@ def create_org_mapping_df(
         "icb_code",
         "icb",
     ]
-    org_mapping_df = pd.DataFrame(columns=columns)
+    rows = []
 
     for org, org_details in orgs_details.items():
         icb = icbs.get(org, None)
@@ -253,9 +253,9 @@ def create_org_mapping_df(
             "icb": icb_name,
         }
 
-        org_mapping_df = pd.concat(
-            [org_mapping_df, pd.DataFrame([org_details_dict])], ignore_index=True
-        )
+        rows.append(org_details_dict)
+
+    org_mapping_df = pd.DataFrame(rows, columns=columns)
     logger.info(f"Created {len(org_mapping_df)} organisation mapping records")
     return org_mapping_df
 
