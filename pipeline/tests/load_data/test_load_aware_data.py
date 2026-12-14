@@ -122,6 +122,26 @@ class TestLoadAWaReData:
         assert AWAREAntibiotic.objects.filter(name="Amoxicillin").exists()
 
     @pytest.mark.django_db
+    def test_load_aware_antibiotics_missing_classifications_stored_as_null(self):
+        df = pd.DataFrame(
+            {
+                "Antibiotic": ["Amoxicillin", "NewDrug"],
+                "aware_2019": ["Access", None],
+                "aware_2024": [None, "Watch"],
+            }
+        )
+
+        load_aware_antibiotics(df)
+
+        amoxicillin = AWAREAntibiotic.objects.get(name="Amoxicillin")
+        assert amoxicillin.aware_2019 == "Access"
+        assert amoxicillin.aware_2024 is None
+
+        new_drug = AWAREAntibiotic.objects.get(name="NewDrug")
+        assert new_drug.aware_2019 is None
+        assert new_drug.aware_2024 == "Watch"
+
+    @pytest.mark.django_db
     def test_validate_existing_vmps_vtms_all_exist(self, sample_aware_data, sample_vtms, sample_vmps):
         """Test validation when all VMPs and VTMs exist"""
  

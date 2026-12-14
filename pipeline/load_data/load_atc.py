@@ -2,7 +2,11 @@ from prefect import get_run_logger, task, flow
 from django.db import transaction
 from typing import List, Dict
 import pandas as pd
-from pipeline.utils.utils import setup_django_environment, fetch_table_data_from_bq
+from pipeline.utils.utils import (
+    setup_django_environment,
+    fetch_table_data_from_bq,
+    none_if_na,
+)
 from pipeline.setup.bq_tables import WHO_ATC_TABLE_SPEC
 
 setup_django_environment()
@@ -32,24 +36,28 @@ def transform_atc_codes(data: pd.DataFrame) -> List[Dict]:
     data_records = data.to_dict("records")
 
     # Sort by code length to ensure parents are created before children
-    data_records.sort(key=lambda x: len(x.get("atc_code", "")))
+    data_records.sort(
+        key=lambda x: len(str(x["atc_code"])) if pd.notna(x.get("atc_code")) else 0
+    )
 
     transformed_data = []
     for row in data_records:
-        if not row.get("atc_code"):
+        atc_code = none_if_na(row.get("atc_code"))
+        if not atc_code:
             continue
 
-        code = row["atc_code"].strip()
-        name = row.get("atc_name", "").strip() if row.get("atc_name") else ""
+        code = str(atc_code).strip()
+        atc_name = none_if_na(row.get("atc_name"))
+        name = str(atc_name).strip() if atc_name else ""
 
         transformed_row = {
             "code": code,
             "name": name,
-            "level_1": row.get("anatomical_main_group"),
-            "level_2": row.get("therapeutic_subgroup"),
-            "level_3": row.get("pharmacological_subgroup"),
-            "level_4": row.get("chemical_subgroup"),
-            "level_5": row.get("chemical_substance"),
+            "level_1": none_if_na(row.get("anatomical_main_group")),
+            "level_2": none_if_na(row.get("therapeutic_subgroup")),
+            "level_3": none_if_na(row.get("pharmacological_subgroup")),
+            "level_4": none_if_na(row.get("chemical_subgroup")),
+            "level_5": none_if_na(row.get("chemical_substance")),
         }
 
         transformed_data.append(transformed_row)
