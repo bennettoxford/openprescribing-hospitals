@@ -693,7 +693,7 @@
                                   
                                   <!-- Logic Content Row -->
                                   {#if quantityItem.hasLogic && expandedLogic[`${product.vmp_code}_${quantityType}`]}
-                                    <tr class="!border-t-0 hover:bg-gray-50 [tr:hover_+_&]:bg-gray-50">
+                                    <tr class="border-t-0! hover:bg-gray-50 [tr:hover_+_&]:bg-gray-50">
                                       <td colspan="4" class="px-3 py-3">
                                         {#if quantityType === 'dose'}
                                           <div class="space-y-1">
