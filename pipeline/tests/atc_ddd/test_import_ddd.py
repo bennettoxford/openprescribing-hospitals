@@ -426,6 +426,24 @@ class TestProcessDDDData:
         assert result.iloc[0]['ddd_adm_code'] == 'O'
 
     @patch('pipeline.atc_ddd.import_atc_ddd.import_ddd.get_run_logger')
+    def test_invalid_ddd_value_raises(self, mock_logger):
+        """Test that malformed ddd_value strings raise rather than being silently dropped"""
+        mock_logger.return_value = Mock()
+
+        invalid_df = pd.DataFrame([
+            {
+                'atc_code': 'A01AA01',
+                'ddd_value': 'not-a-number',
+                'ddd_unit': 'mg',
+                'ddd_adm_code': 'O',
+                'ddd_comment': None
+            }
+        ])
+
+        with pytest.raises(ValueError):
+            process_ddd_data(invalid_df, {}, set(), [])
+
+    @patch('pipeline.atc_ddd.import_atc_ddd.import_ddd.get_run_logger')
     def test_with_new_ddds(self, mock_logger, sample_ddd_df):
         """Test adding new DDDs"""
         mock_logger.return_value = Mock()
@@ -489,8 +507,8 @@ class TestProcessDDDData:
         
         result = process_ddd_data(test_df, {}, set(), [])
         
-        assert result[result['atc_code'] == 'A01AA01']['ddd_comment'].iloc[0] is None
-        assert result[result['atc_code'] == 'A01AA02']['ddd_comment'].iloc[0] is None
+        assert pd.isna(result[result['atc_code'] == 'A01AA01']['ddd_comment'].iloc[0])
+        assert pd.isna(result[result['atc_code'] == 'A01AA02']['ddd_comment'].iloc[0])
         assert result[result['atc_code'] == 'A01AA03']['ddd_comment'].iloc[0] == 'Test Comment'
 
     @patch('pipeline.atc_ddd.import_atc_ddd.import_ddd.get_run_logger')

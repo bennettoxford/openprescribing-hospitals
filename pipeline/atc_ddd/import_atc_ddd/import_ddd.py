@@ -194,10 +194,10 @@ def process_ddd_data(
     
     ddd_df = ddd_df.copy()
 
-    ddd_df.loc[:, 'ddd_comment'] = ddd_df['ddd_comment'].apply(lambda x: None if pd.isna(x) or not str(x).strip() else str(x).strip())
-    ddd_df.loc[:, "ddd_adm_code"] = ddd_df["ddd_adm_code"].str.strip()
-    ddd_df.loc[:, "ddd_unit"] = ddd_df["ddd_unit"].str.lower()
-    ddd_df.loc[:, "ddd_value"] = ddd_df["ddd_value"].apply(lambda x: float(x) if x else None)
+    ddd_df['ddd_comment'] = ddd_df['ddd_comment'].apply(lambda x: None if pd.isna(x) or not str(x).strip() else str(x).strip())
+    ddd_df["ddd_adm_code"] = ddd_df["ddd_adm_code"].str.strip()
+    ddd_df["ddd_unit"] = ddd_df["ddd_unit"].str.lower()
+    ddd_df["ddd_value"] = pd.to_numeric(ddd_df["ddd_value"].replace("", None))
     ddd_df = ddd_df[ddd_df["ddd_value"].notna()]
     
     ddd_df = apply_ddd_deletions_and_updates(ddd_df, ddd_updates, ddds_to_delete)
