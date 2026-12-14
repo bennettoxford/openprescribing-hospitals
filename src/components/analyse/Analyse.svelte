@@ -73,7 +73,7 @@
                 <div class="bg-gradient-to-r from-oxford-600/60 via-bn-roman-600/70 to-bn-strawberry-600/60 text-white p-2 rounded-t-lg">
                     <h2 class="text-lg font-semibold">Analysis builder</h2>
                 </div>
-                <div class="flex-grow overflow-y-auto overflow-x-hidden transition-all duration-300 ease-in-out"
+                <div class="grow overflow-y-auto overflow-x-hidden transition-all duration-300 ease-in-out"
                      class:max-h-0={isAnalyseBoxCollapsed && !isLargeScreen}
                      class:max-h-[1000px]={!isAnalyseBoxCollapsed && !isLargeScreen}>
                     <analysis-builder
@@ -121,7 +121,7 @@
                 </div>
                 <AnalysisResults
                     bind:this={analysisResults}
-                    className="flex-grow"
+                    className="grow"
                     {urlValidationErrors}
                 />
             </div>

@@ -270,7 +270,7 @@
                         {#each [{ lo: 5, hi: 95, opacity: 0.1 }, { lo: 15, hi: 85, opacity: 0.2 }, { lo: 25, hi: 75, opacity: 0.4 }, { lo: 35, hi: 65, opacity: 0.6 }, { lo: 45, hi: 55, opacity: 0.8 }] as band}
                             <span class="inline-flex items-center gap-1 text-xs">
                                 <span
-                                    class="inline-block w-3 h-3 rounded-sm shrink-0 border border-gray-200"
+                                    class="inline-block w-3 h-3 rounded-xs shrink-0 border border-gray-200"
                                     style="background-color: rgba(0,90,181,{band.opacity});"
                                     title="{band.lo}th–{band.hi}th"
                                 ></span>
@@ -285,7 +285,7 @@
     </div>
 
     {#if filteredTrusts.length === 0}
-        <div class="bg-white rounded-lg shadow-sm p-8 py-16 text-center">
+        <div class="bg-white rounded-lg shadow-xs p-8 py-16 text-center">
             <div class="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 mb-4">
                 <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -298,7 +298,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {#each filteredTrusts as trustName}
                 <LazyLoad>
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                    <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden flex flex-col">
                         <div class="p-4 border-b border-gray-100">
                             <h3 class="text-base font-semibold text-gray-900 line-clamp-2 leading-tight">
                                 {trustName}
@@ -324,11 +324,11 @@
                             </a>
                         </div>
                     </div>
-                    <div slot="placeholder" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                    <div slot="placeholder" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden flex flex-col">
                         <div class="p-4 border-b border-gray-100">
                             <div class="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
                         </div>
-                        <div class="p-2 flex-grow min-h-0" style="height: 280px;">
+                        <div class="p-2 grow min-h-0" style="height: 280px;">
                             <div class="w-full h-full bg-gray-200 rounded animate-pulse"></div>
                         </div>
                         <div class="p-6 pt-2">

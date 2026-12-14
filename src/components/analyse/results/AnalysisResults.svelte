@@ -502,11 +502,11 @@
 
 {#if $resultsStore.showResults || (urlValidationErrors && urlValidationErrors.length > 0)}
     <div class="results-box bg-white rounded-lg shadow-md h-full flex flex-col {className}">
-        <div class="flex-grow overflow-y-auto rounded-t-lg">
+        <div class="grow overflow-y-auto rounded-t-lg">
             {#if urlValidationErrors && urlValidationErrors.length > 0}
                 <div class="p-4 border-b border-gray-200 bg-yellow-50">
                     <div class="flex items-start">
-                        <div class="flex-shrink-0">
+                        <div class="shrink-0">
                             <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                             </svg>
@@ -538,7 +538,7 @@
                 </div>
             {:else if selectedData.length > 0}
                 <div class="space-y-2 p-6">
-                    <section class="bg-white rounded-lg p-2 border-2 border-oxford-300 shadow-sm">
+                    <section class="bg-white rounded-lg p-2 border-2 border-oxford-300 shadow-xs">
                         <ProductsTable {vmps} {excludedVmps} on:dataFiltered={handleFilteredData} />
                         {#if isFilteredScope && availableTrusts.length > 0}
                             <div class="mx-4 border-t border-gray-200">
@@ -580,7 +580,7 @@
                                         {#if $resultsStore.excludedTrusts && $resultsStore.excludedTrusts.length > 0}
                                             <button
                                                 type="button"
-                                                class="text-blue-600 hover:text-blue-800 underline text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded"
+                                                class="text-blue-600 hover:text-blue-800 underline text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded"
                                                 on:click={() => showTrustCountDetails = !showTrustCountDetails}
                                             >
                                                 ({showTrustCountDetails ? 'hide' : 'show'} excluded trusts)
@@ -717,7 +717,7 @@
 
                     <section class="bg-amber-50 border-l-4 border-amber-400 p-4 mx-4 mb-12 mt-16 relative z-10">
                       <div class="flex flex-col sm:flex-row">
-                        <div class="flex-shrink-0 mb-2 sm:mb-0">
+                        <div class="shrink-0 mb-2 sm:mb-0">
                           <svg class="h-5 w-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
                           </svg>

@@ -21,7 +21,7 @@
             </p>
         </div>
 
-        <div id="toc" class="mb-10 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-8 border border-gray-100">
+        <div id="toc" class="mb-10 bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 p-8 border border-gray-100">
             <h2 class="text-2xl font-semibold text-oxford mb-6">Contents</h2>
             <nav>
                 <ul class="space-y-2">
@@ -38,7 +38,7 @@
 
         <div class="space-y-8">
             {% for section in faq_content %}
-                <div class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-8 border border-gray-100">
+                <div class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 p-8 border border-gray-100">
                     <div class="mb-6">
                         <h2 id="{{ section.title|slugify }}" class="text-2xl font-semibold text-oxford group flex items-center gap-2">
                             {{ section.title }}

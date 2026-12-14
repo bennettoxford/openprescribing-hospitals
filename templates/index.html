@@ -37,7 +37,7 @@
 <section class="py-16 bg-gray-50">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
+            <div class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
                 <div class="flex flex-col h-full p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Submission History</h3>
@@ -47,7 +47,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-gray-600 text-sm leading-relaxed flex-grow">View the data submission history for each NHS Trust in England over time and identify gaps in reporting.</p>
+                    <p class="text-gray-600 text-sm leading-relaxed grow">View the data submission history for each NHS Trust in England over time and identify gaps in reporting.</p>
                         <a href="{% url 'viewer:submission_history' %}" 
                            class="inline-flex w-full justify-center items-center px-4 py-2 bg-oxford-50 text-oxford-600 rounded-lg hover:bg-oxford-100 transition-colors duration-200 font-medium mt-6">
                             View History
@@ -55,7 +55,7 @@
                 </div>
             </div>
 
-            <div class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
+            <div class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
                 <div class="flex flex-col h-full p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Measures</h3>
@@ -65,7 +65,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-gray-600 text-sm leading-relaxed flex-grow">Explore a curated set of measures that highlight variation in medicines issued across NHS Trusts.</p>
+                    <p class="text-gray-600 text-sm leading-relaxed grow">Explore a curated set of measures that highlight variation in medicines issued across NHS Trusts.</p>
                         <a href="{% url 'viewer:measures_list' %}" 
                             class="inline-flex w-full justify-center items-center px-4 py-2 bg-oxford-50 text-oxford-600 rounded-lg hover:bg-oxford-100 transition-colors duration-200 font-medium mt-6">
                             View Measures
@@ -73,7 +73,7 @@
                 </div>
             </div>
 
-            <div class="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
+            <div class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
                 <div class="flex flex-col h-full p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold text-oxford-900 group-hover:text-oxford-700 transition-colors">Custom Analyses</h3>
@@ -83,7 +83,7 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-gray-600 text-sm leading-relaxed flex-grow">Build your own analysis. Explore trends for individual products or groups of related products issued across NHS Trusts.</p>
+                    <p class="text-gray-600 text-sm leading-relaxed grow">Build your own analysis. Explore trends for individual products or groups of related products issued across NHS Trusts.</p>
                         <a href="{% url 'viewer:analyse' %}" 
                            class="inline-flex w-full justify-center items-center px-4 py-2 bg-oxford-50 text-oxford-600 rounded-lg hover:bg-oxford-100 transition-colors duration-200 font-medium mt-6">
                             Start Analysing
@@ -105,7 +105,7 @@
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {% for post in latest_posts %}
-                    <div class="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
+                    <div class="group bg-white rounded-lg shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
                         {% if post.type == 'blog' %}
                             {% include "partials/blog_card.html" with post=post small=True show_type_banner=True %}
                         {% else %}
@@ -132,7 +132,7 @@
 {% if not user.is_authenticated %}
 <section class="py-16 bg-gray-50">
     <div class="max-w-3xl mx-auto px-6 lg:px-8">
-        <div class="bg-oxford-50 border-2 border-oxford-200 rounded-xl p-8 shadow-sm">
+        <div class="bg-oxford-50 border-2 border-oxford-200 rounded-xl p-8 shadow-xs">
             <div class="text-center">
                 <div class="inline-flex items-center gap-2 mb-6">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-oxford-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

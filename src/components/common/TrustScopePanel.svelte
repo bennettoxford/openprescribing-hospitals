@@ -324,7 +324,7 @@
                     role="radio"
                     aria-checked={selectedScope === SCOPE_ALL}
                     on:click={() => selectScope(SCOPE_ALL)}
-                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-oxford-500
+                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-oxford-500
                         {selectedScope === SCOPE_ALL ? 'bg-oxford-100 text-oxford-700' : 'text-gray-700 hover:bg-gray-50'}"
                 >
                     <div class="flex items-center justify-between min-w-0">
@@ -342,7 +342,7 @@
                     role="radio"
                     aria-checked={selectedScope === SCOPE_NATIONAL}
                     on:click={() => selectScope(SCOPE_NATIONAL)}
-                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none focus:outline-none focus:ring-2 focus:ring-inset focus:ring-oxford-500
+                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-oxford-500
                         {selectedScope === SCOPE_NATIONAL ? 'bg-oxford-100 text-oxford-700' : 'text-gray-700 hover:bg-gray-50'}"
                 >
                     <div class="flex items-center justify-between min-w-0">
@@ -366,7 +366,7 @@
                             selectScope(SCOPE_GROUP);
                         }
                     }}
-                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-oxford-500
+                    class="w-full text-left px-3 py-2.5 text-sm min-h-[44px] sm:min-h-0 transition-none cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-oxford-500
                         {selectedScope === SCOPE_GROUP ? 'bg-oxford-100 text-oxford-700' : 'text-gray-700 hover:bg-gray-50'}"
                 >
                     <div class="flex items-center justify-between min-w-0">
@@ -519,7 +519,7 @@
                     <button
                         type="button"
                         aria-label="Trust type information"
-                        class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
+                        class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
                     >
                         <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
@@ -528,7 +528,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/4 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             Trust type is a classification of NHS trusts by the kind of services they provide, such as Acute, Mental Health, Community, or Ambulance. Every trust has a single type.
@@ -645,7 +645,7 @@
                     <button
                         type="button"
                         aria-label="Cancer Alliance information"
-                        class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
+                        class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
                     >
                         <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
@@ -654,7 +654,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/2 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             Cancer Alliances are regional groupings for cancer care.
@@ -732,7 +732,7 @@
                     <button
                         type="button"
                         aria-label="Shelford Group information"
-                        class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
+                        class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-oxford-500 flex items-center"
                     >
                         <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
@@ -741,7 +741,7 @@
                     <div
                         class="absolute z-[100] scale-0 transition-all duration-100 origin-top transform
                             group-hover:scale-100 w-[220px] left-1/2 -translate-x-1/2 top-5 rounded-md shadow-lg bg-white
-                            ring-1 ring-black ring-opacity-5 p-3 normal-case"
+                            ring-1 ring-black/5 p-3 normal-case"
                     >
                         <p class="text-sm text-gray-500 font-normal tracking-normal">
                             The Shelford Group is a collaboration of ten large teaching and research NHS hospital trusts in England.

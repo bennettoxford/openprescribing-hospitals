@@ -4,7 +4,7 @@ FROM node:22.23.5 as node-builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY vite.config.js tailwind.config.mjs postcss.config.cjs svelte.config.js ./
+COPY vite.config.js svelte.config.js ./
 
 RUN npm ci
 
@@ -12,6 +12,13 @@ COPY src ./src
 
 # Copy templates directory
 COPY templates ./templates
+
+# Other files scanned for Tailwind classes (see @source in src/styles/styles.css)
+COPY static/js ./static/js
+COPY viewer/forms.py ./viewer/forms.py
+COPY viewer/measures ./viewer/measures
+COPY viewer/measure_groups ./viewer/measure_groups
+COPY viewer/content ./viewer/content
 
 RUN npm run build
 

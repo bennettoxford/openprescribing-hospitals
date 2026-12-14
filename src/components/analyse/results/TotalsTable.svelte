@@ -157,7 +157,7 @@
                     </button>
                     <div class="absolute z-10 scale-0 transition-all duration-100 origin-bottom transform 
                                 group-hover:scale-100 w-[200px] -translate-x-full left-full bottom-8 mb-1 
-                                rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 p-4
+                                rounded-md shadow-lg bg-white ring-1 ring-black/5 p-4
                                 max-w-[calc(100vw-2rem)]">
                         <p class="text-sm text-gray-500">
                             Last 12 months: {last12MonthsRange}
@@ -176,7 +176,7 @@
                     </button>
                     <div class="absolute z-10 scale-0 transition-all duration-100 origin-bottom transform 
                                 group-hover:scale-100 w-[200px] -translate-x-full left-full bottom-8 mb-1 
-                                rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 p-4
+                                rounded-md shadow-lg bg-white ring-1 ring-black/5 p-4
                                 max-w-[calc(100vw-2rem)]">
                         <p class="text-sm text-gray-500">
                             Financial Year to Date: April {latestMonth ? 
@@ -199,7 +199,7 @@
     
     <div class="overflow-x-auto">
         <div class="max-h-96 overflow-y-auto relative">
-            <table class="min-w-full bg-white border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+            <table class="min-w-full bg-white border border-gray-300 shadow-xs rounded-lg overflow-hidden">
                 <thead class="bg-gray-200 text-gray-600 text-sm leading-normal sticky top-0 z-10">
                     <tr>
                         {#if selectedMode !== 'national'}

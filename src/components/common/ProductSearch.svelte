@@ -327,7 +327,7 @@
                             }
                         }
                     }}
-                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-oxford-500 pr-8 placeholder:text-sm
+                    class="w-full p-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-oxford-500 pr-8 placeholder:text-sm
                            {resultsPanelOpen ? 'rounded-b-none' : ''}"
                 />
                 {#if isLoading}
@@ -460,7 +460,7 @@
                                                         <span class="text-sm">{item.name}</span>
                                                         
                                                         {#if item.hierarchy_path && item.hierarchy_path.length > 1}
-                                                            <div class="flex-shrink-0">
+                                                            <div class="shrink-0">
                                                                 <button
                                                                     type="button"
                                                                     class="text-xs text-gray-600 hover:text-gray-800 flex items-center gap-1"
@@ -487,7 +487,7 @@
                                                         <div class="mt-2">
                                                             {#each item.hierarchy_path as pathItem, index}
                                                                 <div class="flex items-start text-xs text-gray-600 mb-1" style="padding-left: {index * 16}px;">
-                                                                    <div class="w-3 h-3 border-l border-b border-gray-400 mr-2 flex-shrink-0 mt-1"></div>
+                                                                    <div class="w-3 h-3 border-l border-b border-gray-400 mr-2 shrink-0 mt-1"></div>
                                                                     <span title={pathItem} class="leading-relaxed break-words {index === item.hierarchy_path.length - 1 ? 'font-bold' : ''}">{pathItem}</span>
                                                                 </div>
                                                             {/each}
@@ -549,7 +549,7 @@
                     {/if}
                     <div class="py-2 px-3 border-t border-gray-200 flex items-center gap-2 bg-gray-50">
                         <div class="w-20 shrink-0"></div>
-                        <div class="flex-grow flex justify-center min-h-[2.25rem] items-center">
+                        <div class="grow flex justify-center min-h-[2.25rem] items-center">
                             {#if showResultList && showScrollTop}
                                 <button
                                     type="button"
@@ -594,13 +594,13 @@
                         Deselect all
                     </button>
                 </div>
-                <ul class="bg-white border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
+                <ul class="bg-white border border-gray-200 rounded-lg shadow-xs divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
                     {#each selectedItemsWithData as {item, data}}
                         {@const code = item.code}
                         {@const type = item.type}
                         <li class="group">
                             <div class="p-3 hover:bg-gray-50 transition-colors duration-150">
-                                <div class="grid grid-cols-[1fr,auto] gap-3">
+                                <div class="grid grid-cols-[1fr_auto] gap-3">
                                     <div class="flex flex-col min-w-0">
                                         <span class="text-sm text-gray-700 break-words">
                                             {data?.name || `${item.code} (${item.type})`}

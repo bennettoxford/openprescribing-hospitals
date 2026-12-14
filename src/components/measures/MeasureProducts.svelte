@@ -66,7 +66,7 @@
 
 </script>
 
-<div class="border border-gray-200 rounded-lg shadow-sm my-4 overflow-hidden">
+<div class="border border-gray-200 rounded-lg shadow-xs my-4 overflow-hidden">
     <div class="px-4 py-3 bg-white">
         <div class="mb-2 lg:flex lg:justify-between lg:items-center lg:gap-2">
             <h3 class="text-lg font-semibold text-gray-800">{title}</h3>
@@ -141,13 +141,13 @@
                                     <div class="flex items-center gap-2">
                                         {#if hasDenominators}
                                             {#if inNumerator}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 24 24">
                                                     <rect x="6" y="3" width="12" height="5" fill="#003D73" rx="1" />
                                                     <rect x="6" y="16" width="12" height="5" fill="#003D73" rx="1" />
                                                     <rect x="4" y="11.5" width="16" height="1" fill="#003D73" />
                                                 </svg>
                                             {:else}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 24 24">
                                                     <rect x="6" y="3" width="12" height="5" fill="none" stroke="#9CA3AF" stroke-width="1" rx="1" />
                                                     <rect x="6" y="16" width="12" height="5" fill="#9CA3AF" rx="1" />
                                                     <rect x="4" y="11.5" width="16" height="1" fill="#9CA3AF" />

@@ -1,9 +1,9 @@
 <header class="relative bg-gradient-to-r from-oxford-200/20 via-bn-roman-200/35 to-bn-strawberry-200/25">
   <nav class="relative container flex flex-col max-[320px]:flex-col min-[321px]:flex-row justify-between items-center py-3 px-3 sm:px-4">
     <div class="relative z-30 flex flex-col max-[320px]:flex-col min-[321px]:flex-row items-center justify-between w-full">
-      <p class="flex-shrink-0 flex items-center text-xl font-semibold tracking-tight leading-none text-stone-700">
+      <p class="shrink-0 flex items-center text-xl font-semibold tracking-tight leading-none text-stone-700">
         <a class="
-          group relative p-2 -ml-2 bg-transparent rounded overflow-hidden focus:text-bn-strawberry-600 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          group relative p-2 -ml-2 bg-transparent rounded overflow-hidden focus:text-bn-strawberry-600 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           flex items-center
         " href="/">
           <span class="flex flex-col sm:flex-row items-start sm:items-center gap-y-1">
@@ -26,7 +26,7 @@
             class="
               list-none flex relative z-50 cursor-pointer border border-oxford/25 rounded p-2 transition-colors text-oxford duration-200
               hover:text-bn-strawberry-700 hover:border-bn-strawberry-500 hover:bg-bn-strawberry-50
-              focus:text-bn-strawberry-700 focus:border-bn-strawberry-500 focus:bg-bn-strawberry-50 focus:outline-none focus:ring focus:ring-offset-2 focus:ring-offset-bn-strawberry-50 focus:ring-oxford-500
+              focus:text-bn-strawberry-700 focus:border-bn-strawberry-500 focus:bg-bn-strawberry-50 focus:outline-hidden focus:ring-3 focus:ring-offset-2 focus:ring-offset-bn-strawberry-50 focus:ring-oxford-500
               [&::-webkit-details-marker]:hidden [&::marker]:hidden
               inline-flex w-auto group-open:invisible
             "
@@ -44,7 +44,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:about' %}">
                 About
               </a>
@@ -53,7 +53,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:alerts' %}">
                 Email alerts
               </a>
@@ -62,7 +62,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:faq' %}">
                 FAQ
               </a>
@@ -71,7 +71,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:analyse' %}">
                 Analyse
               </a>
@@ -80,7 +80,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:measures_list' %}">
                 Measures
               </a>
@@ -89,7 +89,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:submission_history' %}">
                 <span class="whitespace-nowrap">Submission History</span>
               </a>
@@ -98,7 +98,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:product_lookup' %}">
                 <span class="whitespace-nowrap">Product Lookup</span>
               </a>
@@ -107,7 +107,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:blog_list' %}">
                 Blog
               </a>
@@ -116,7 +116,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:papers_list' %}">
                 Research
               </a>
@@ -125,7 +125,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="https://openprescribing.net" 
                target="_blank" 
                rel="noopener noreferrer">
@@ -136,7 +136,7 @@
               <a class="
                 relative inline-flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-2 -ml-2
                 hover:text-bn-strawberry-700
-                focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
               " href="{% url 'viewer:contact' %}">
                 Contact
               </a>
@@ -150,7 +150,7 @@
                     relative inline-flex h-full items-center transition-colors duration-200 rounded px-2 py-2 -ml-2 w-full text-left
                     text-red-600
                     hover:text-red-700 hover:bg-red-50
-                    focus:text-red-700 focus:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500
+                    focus:text-red-700 focus:bg-red-50 focus:outline-hidden focus:ring-2 focus:ring-red-500
                   ">
                     Logout
                   </button>
@@ -162,7 +162,7 @@
               <button type="button" class="
                 relative border border-oxford/25 rounded p-2 transition-colors text-oxford duration-200
                 hover:text-bn-strawberry-700 hover:border-bn-strawberry-500 hover:bg-bn-strawberry-50
-                focus:text-bn-strawberry-700 focus:border-bn-strawberry-500 focus:bg-bn-strawberry-50 focus:outline-none focus:ring focus:ring-offset-2 focus:ring-offset-bn-strawberry-50 focus:ring-oxford-500
+                focus:text-bn-strawberry-700 focus:border-bn-strawberry-500 focus:bg-bn-strawberry-50 focus:outline-hidden focus:ring-3 focus:ring-offset-2 focus:ring-offset-bn-strawberry-50 focus:ring-oxford-500
                 flex w-auto mx-auto
               " aria-label="Close menu" onclick="this.closest('details').querySelector('summary').click()">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -181,9 +181,9 @@
         <a class="
           relative flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-0
           hover:text-bn-strawberry-700
-          focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           before:inline before:absolute before:-top-5 before:h-1 before:left-1/2 before:-translate-x-1 before:bg-bn-strawberry-300 before:w-1 before:transition-all before:opacity-0
-          before:hover:w-full before:hover:opacity-100 before:hover:left-0 before:hover:translate-x-0
+          hover:before:w-full hover:before:opacity-100 hover:before:left-0 hover:before:translate-x-0
         " href="{% url 'viewer:analyse' %}">
           Analyse
         </a>
@@ -192,9 +192,9 @@
         <a class="
           relative flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-0
           hover:text-bn-strawberry-700
-          focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           before:inline before:absolute before:-top-5 before:h-1 before:left-1/2 before:-translate-x-1 before:bg-bn-strawberry-300 before:w-1 before:transition-all before:opacity-0
-          before:hover:w-full before:hover:opacity-100 before:hover:left-0 before:hover:translate-x-0
+          hover:before:w-full hover:before:opacity-100 hover:before:left-0 hover:before:translate-x-0
         " href="{% url 'viewer:measures_list' %}">
           Measures
         </a>
@@ -203,9 +203,9 @@
         <a class="
           relative flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-0
           hover:text-bn-strawberry-700
-          focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           before:inline before:absolute before:-top-5 before:h-1 before:left-1/2 before:-translate-x-1 before:bg-bn-strawberry-300 before:w-1 before:transition-all before:opacity-0
-          before:hover:w-full before:hover:opacity-100 before:hover:left-0 before:hover:translate-x-0
+          hover:before:w-full hover:before:opacity-100 hover:before:left-0 hover:before:translate-x-0
         " href="{% url 'viewer:submission_history' %}">
           <span class="whitespace-nowrap">Submission History</span>
         </a>
@@ -214,9 +214,9 @@
         <a class="
           relative flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-0
           hover:text-bn-strawberry-700
-          focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           before:inline before:absolute before:-top-5 before:h-1 before:left-1/2 before:-translate-x-1 before:bg-bn-strawberry-300 before:w-1 before:transition-all before:opacity-0
-          before:hover:w-full before:hover:opacity-100 before:hover:left-0 before:hover:translate-x-0
+          hover:before:w-full hover:before:opacity-100 hover:before:left-0 hover:before:translate-x-0
         " href="{% url 'viewer:blog_list' %}">
           Blog
         </a>
@@ -225,9 +225,9 @@
         <button class="
           relative flex h-full items-center text-oxford transition-colors duration-200 rounded px-2 py-0
           hover:text-bn-strawberry-700
-          focus:text-bn-strawberry-700 focus:outline-none focus:ring-2 focus:ring-oxford-500
+          focus:text-bn-strawberry-700 focus:outline-hidden focus:ring-2 focus:ring-oxford-500
           before:inline before:absolute before:-top-5 before:h-1 before:left-1/2 before:-translate-x-1 before:bg-bn-strawberry-300 before:w-1 before:transition-all before:opacity-0
-          before:hover:w-full before:hover:opacity-100 before:hover:left-0 before:hover:translate-x-0
+          hover:before:w-full hover:before:opacity-100 hover:before:left-0 hover:before:translate-x-0
         ">
           More
           <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -238,37 +238,37 @@
         <div class="absolute right-0 top-full mt-1 py-2 w-48 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
           <a href="{% url 'viewer:about' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             About
           </a>
           <a href="{% url 'viewer:alerts' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             Email alerts
           </a>
           <a href="{% url 'viewer:faq' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             FAQ
           </a>
           <a href="{% url 'viewer:product_lookup' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             Product Lookup
           </a>
           <a href="{% url 'viewer:papers_list' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             Research
           </a>
           <a href="{% url 'viewer:contact' %}" class="
             block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-            focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50
+            focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50
           ">
             Contact
           </a>
@@ -276,7 +276,7 @@
              target="_blank" 
              rel="noopener noreferrer" 
              class="block px-4 py-2 text-oxford hover:text-bn-strawberry-700 hover:bg-slate-50
-                    focus:outline-none focus:text-bn-strawberry-700 focus:bg-slate-50">
+                    focus:outline-hidden focus:text-bn-strawberry-700 focus:bg-slate-50">
             OpenPrescribing
           </a>
           {% if user.is_authenticated %}
@@ -285,7 +285,7 @@
             <button type="submit" class="
               w-full text-left px-4 py-2 text-red-600
               hover:text-red-700 hover:bg-red-50
-              focus:outline-none focus:text-red-700 focus:bg-red-50
+              focus:outline-hidden focus:text-red-700 focus:bg-red-50
             ">
               Logout
             </button>

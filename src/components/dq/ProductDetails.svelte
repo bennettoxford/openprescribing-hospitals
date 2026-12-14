@@ -329,7 +329,7 @@
   </div>
 </div>
 
-<div class="mt-8 border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+<div class="mt-8 border border-gray-300 shadow-xs rounded-lg overflow-hidden">
   <div class="px-4 py-5 bg-white">
 
     {#if isLoading}
@@ -358,7 +358,7 @@
       <div class="overflow-x-auto">
         <div class="overflow-y-auto max-h-[80rem] space-y-4">
           {#each Object.entries(groupedProducts) as [vtmName, group]}
-            <div class="rounded-md border border-gray-300 shadow-sm overflow-hidden bg-white">
+            <div class="rounded-md border border-gray-300 shadow-xs overflow-hidden bg-white">
               <!-- VTM Header -->
               <button 
                 on:click={() => toggleGroupExpansion(vtmName)}
@@ -506,14 +506,14 @@
                             <div class="flex items-center gap-1">
                               <span class="text-sm font-medium whitespace-nowrap">Unlicensed:</span>
                               <div class="relative inline-block group ml-2">
-                                <button type="button" aria-label="Unlicensed status information" class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
+                                <button type="button" aria-label="Unlicensed status information" class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
                                   <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                                   </svg>
                                 </button>
                                 <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                                             group-hover:scale-100 w-[240px] left-0 -translate-x-1/2 -ml-1 sm:translate-x-0 sm:left-full sm:-ml-1 top-3 rounded-md shadow-lg bg-white 
-                                            ring-1 ring-black ring-opacity-5 p-4">
+                                            ring-1 ring-black/5 p-4">
                                   <p class="text-sm text-gray-500">
                                     A product is identified as unlicensed if all of it's AMPs are unlicensed. See the <a href="/faq/#how-do-we-identify-if-a-vmp-is-unlicensed" class="underline font-semibold" target="_blank" rel="noopener noreferrer">FAQs</a> for more.
                                   </p>
@@ -599,14 +599,14 @@
                           <div class="flex items-center border-b border-gray-200 pb-2">
                             <h4 class="text-sm font-semibold text-gray-900">Quantity Information</h4>
                             <div class="relative inline-block group ml-2">
-                              <button type="button" aria-label="Quantity information details" class="text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
+                              <button type="button" aria-label="Quantity information details" class="text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-oxford-500 flex items-center">
                                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                   <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                                 </svg>
                               </button>
                               <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                                           group-hover:scale-100 w-[280px] -translate-x-1/2 left-1/2 top-3 rounded-md shadow-lg bg-white 
-                                          ring-1 ring-black ring-opacity-5 p-4">
+                                          ring-1 ring-black/5 p-4">
                                 <p class="text-sm text-gray-500">
                                   This section shows the available quantity measures for this product. See the <a href="/faq/#data-contents" class="underline font-semibold" target="_blank">FAQs</a> for more details.
                                 </p>
@@ -693,7 +693,7 @@
                                   
                                   <!-- Logic Content Row -->
                                   {#if quantityItem.hasLogic && expandedLogic[`${product.vmp_code}_${quantityType}`]}
-                                    <tr class="!border-t-0 hover:bg-gray-50 [tr:hover_+_&]:bg-gray-50">
+                                    <tr class="border-t-0! hover:bg-gray-50 [tr:hover_+_&]:bg-gray-50">
                                       <td colspan="4" class="px-3 py-3">
                                         {#if quantityType === 'dose'}
                                           <div class="space-y-1">

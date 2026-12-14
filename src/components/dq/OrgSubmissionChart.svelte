@@ -246,7 +246,7 @@
     });
 </script>
 
-<div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+<div class="bg-white rounded-lg shadow-xs p-4 mb-6">
     {#if chartInitialized && org?.data && months?.length}
         <Chart options={getChartOptions(org)} highcharts={Highcharts} />
         

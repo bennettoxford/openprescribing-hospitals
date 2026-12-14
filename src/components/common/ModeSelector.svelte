@@ -58,7 +58,7 @@
             {#if option.value === 'total'}
               <div class="absolute z-10 scale-0 transition-all duration-100 origin-top transform 
                           group-hover:scale-100 w-[200px] left-0 top-full mt-1
-                          rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 p-4
+                          rounded-md shadow-lg bg-white ring-1 ring-black/5 p-4
                           max-w-[calc(100vw-2rem)]">
                 <p class="text-sm text-gray-500">
                   {totalTooltipText}

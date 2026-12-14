@@ -197,8 +197,8 @@
                 <select 
                     bind:value={sortType}
                     class="w-full lg:w-auto inline-flex items-center justify-center px-4 py-2 text-gray-600
-                           bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 
-                           focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 
+                           bg-white border border-gray-300 rounded-md shadow-xs hover:bg-gray-50 
+                           focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 
                            transition-all duration-200 h-[38px]"
                 >
                     <option value="missing_latest">Sort by submission status in latest month</option>
@@ -213,7 +213,7 @@
     {#if error}
         <p class="text-red-600">{error}</p>
     {:else if filteredOrganisations.length === 0}
-        <div class="bg-white rounded-lg shadow-sm p-8 py-16 text-center">
+        <div class="bg-white rounded-lg shadow-xs p-8 py-16 text-center">
             <div class="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 mb-4">
                 <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -231,7 +231,7 @@
                     latestDates={parsedLatestDates}
                     {months}
                 />
-                <div slot="placeholder" class="bg-white rounded-lg shadow-sm p-4 mb-6 h-[200px] flex items-center justify-center">
+                <div slot="placeholder" class="bg-white rounded-lg shadow-xs p-4 mb-6 h-[200px] flex items-center justify-center">
                     <div class="flex space-x-4 w-full">
                         <div class="flex-1 space-y-4">
                             <div class="h-4 bg-gray-200 rounded w-1/4"></div>

@@ -34,7 +34,7 @@
     tabindex="0"
   >
     <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-      <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"></div>
+      <div class="fixed inset-0 transition-opacity bg-gray-500/75"></div>
 
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
 
@@ -53,7 +53,7 @@
               <button
                 type="button"
                 aria-label="Close modal"
-                class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="text-gray-400 hover:text-gray-600 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 on:click={() => isOpen = false}
               >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
