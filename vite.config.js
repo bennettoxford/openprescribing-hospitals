@@ -1,14 +1,18 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [svelte({
-    compilerOptions: {
-      customElement: true
-    },
-    emitCss: true
-  })],
+  plugins: [
+    tailwindcss(),
+    svelte({
+      compilerOptions: {
+        customElement: true
+      },
+      emitCss: true
+    }),
+  ],
   base: "/static/",
   build: {
     manifest: true,
@@ -65,9 +69,6 @@ export default defineConfig({
       host: "localhost",
       port: 5173,
     },
-  },
-  css: {
-    postcss: './postcss.config.cjs'
   },
   test: {
     include: ['src/tests/**/*.{test,spec}.{js,ts}']
