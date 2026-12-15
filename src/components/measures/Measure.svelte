@@ -13,6 +13,7 @@
         denominatorvmps: { type: 'String', reflect: true },
         numeratorvmps: { type: 'String', reflect: true },
         annotations: { type: 'String', reflect: true },
+        provisionaldaterange: { type: 'String', reflect: true },
         defaultviewmode: { type: 'String', reflect: true }
     },
     shadow: 'none'
@@ -58,6 +59,7 @@
     export let denominatorvmps = '[]';
     export let numeratorvmps = '[]';
     export let annotations = '[]';
+    export let provisionaldaterange = '';
     export let defaultviewmode = 'trust';
 
     modeSelectorStore.setSelectedMode(defaultviewmode);
@@ -1006,6 +1008,7 @@
                     store={measureChartStore}
                     {chartOptions}
                     {annotations}
+                    provisionalDateRange={provisionaldaterange}
                     exportData={measureExportData}
                 />
             {/if}

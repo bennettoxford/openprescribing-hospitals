@@ -8,6 +8,14 @@
   import { exportAnalysisDataToCSV, exportMeasureDataToCSV } from '../../utils/csvExport.js';
   import { createChartAnnotations, getXAxisRange } from '../../utils/chartAnnotations.js';
   import {
+    parseProvisionalDateRange,
+    getProvisionalBandBounds,
+    createProvisionalPlotBand,
+    createProvisionalPlotLine,
+    isTimestampProvisional,
+    filterProvisionalData
+  } from '../../utils/provisionalData.js';
+  import {
     EXPORT_CHART_WIDTH,
     EXPORT_MIN_HEIGHT,
     EXPORT_LEGEND_OPTIONS,
@@ -24,6 +32,7 @@
   export let formatTooltipContent = null;
   export let chartOptions = {};
   export let annotations = '[]';
+  export let provisionalDateRange = null;
   export let exportData = null;
 
   const LEGEND_TITLE_BY_MODE = {
@@ -38,6 +47,8 @@
   $: legendTitle = LEGEND_TITLE_BY_MODE[mode] || undefined;
 
   let showAnnotations = true;
+  let showProvisionalData = true;
+  let showProvisionalShading = true;
   let showDownloadModal = false;
 
   $: config.visibleItems = new Set(data.datasets.map(d => d.label));
@@ -52,7 +63,16 @@
     } 
   } = $store || {});
 
-  $: visibleDatasets = data?.datasets?.filter(dataset => {
+  $: fullXAxisRange = getXAxisRange(data?.labels);
+  $: parsedProvisionalRange = parseProvisionalDateRange(provisionalDateRange);
+  $: provisionalBounds = getProvisionalBandBounds(parsedProvisionalRange, fullXAxisRange);
+  $: hasProvisionalData = Boolean(provisionalBounds);
+
+  $: displayData = (!showProvisionalData && hasProvisionalData)
+    ? filterProvisionalData(data, parsedProvisionalRange)
+    : data;
+
+  $: visibleDatasets = displayData?.datasets?.filter(dataset => {
     if (dataset.hidden) return false;
     if (dataset.alwaysVisible) return true;
     return config.visibleItems.has(dataset.label);
@@ -61,7 +81,15 @@
   $: shouldUseBoost = visibleDatasets && visibleDatasets.length > 20 && 
                     config.mode !== 'trust';
 
-  $: xAxisRange = getXAxisRange(data?.labels);
+  $: xAxisRange = showProvisionalData ? fullXAxisRange : getXAxisRange(displayData?.labels);
+
+  $: shouldShowProvisionalShading = showProvisionalData && showProvisionalShading && hasProvisionalData;
+  $: provisionalPlotBands = shouldShowProvisionalShading
+    ? createProvisionalPlotBand(provisionalBounds)
+    : [];
+  $: provisionalPlotLines = shouldShowProvisionalShading
+    ? createProvisionalPlotLine(provisionalBounds, fullXAxisRange)
+    : [];
 
   $: chartAnnotations = showAnnotations
     ? createChartAnnotations(annotations, config.yAxisRange || [0, 100], xAxisRange)
@@ -69,6 +97,14 @@
   
   function toggleAnnotations() {
     showAnnotations = !showAnnotations;
+  }
+
+  function toggleProvisionalData() {
+    showProvisionalData = !showProvisionalData;
+  }
+
+  function toggleProvisionalShading() {
+    showProvisionalShading = !showProvisionalShading;
   }
   
   function handleDownloadCSV() {
@@ -143,6 +179,12 @@
       text: showAnnotations ? 'Hide annotations' : 'Show annotations',
       onclick: () => {
         toggleAnnotations();
+      }
+    }] : []),
+    ...(hasProvisionalData ? [{
+      text: showProvisionalData ? 'Hide provisional data' : 'Show provisional data',
+      onclick: () => {
+        toggleProvisionalData();
       }
     }] : [])
   ];
@@ -321,7 +363,9 @@
         }
       },
       gridLineWidth: 1,
-      gridLineColor: '#e5e7eb'
+      gridLineColor: '#e5e7eb',
+      plotBands: provisionalPlotBands,
+      plotLines: provisionalPlotLines
     },
     yAxis: {
       min: 0,
@@ -441,7 +485,7 @@
           index
         };
         
-        return formatTooltipContent(point)
+        const tooltipHtml = formatTooltipContent(point)
           .map(item => {
             if (item.text) {
               return `<div class="${item.class || ''}">${item.text}</div>`;
@@ -449,6 +493,11 @@
             return `<div class="tooltip-row">${item.label}: ${item.value}</div>`;
           })
           .join('');
+
+        if (showProvisionalData && isTimestampProvisional(this.x, parsedProvisionalRange)) {
+          return `${tooltipHtml}<div class="tooltip-row" style="color: #b45309; font-size: 11px; margin-top: 3px;">Provisional data</div>`;
+        }
+        return tooltipHtml;
       }
     },
     plotOptions: {
@@ -501,41 +550,65 @@
         }
       }
     },
-    series: visibleDatasets.map(dataset => ({
-      name: dataset.label,
-      type: dataset.isRange ? 'arearange' : 'line',
-      data: dataset.isRange 
-        ? dataset.data.map((y, i) => [
-            new Date(data.labels[i]).getTime(),
-            y.lower,
-            y.upper
-          ])
-        : dataset.data.map((y, i) => [
-            new Date(data.labels[i]).getTime(),
-            y
-          ]),
-      isProduct: dataset.isProduct,
-      isOrganisation: dataset.isOrganisation,
-      isProductGroup: dataset.isProductGroup,
-      isUnit: dataset.isUnit,
-      isIngredient: dataset.isIngredient,
-      numerator: dataset.numerator,
-      denominator: dataset.denominator,
-      color: dataset.color,
-      fillOpacity: dataset.fillOpacity,
-      lineWidth: dataset.isRange ? 0 : (dataset.strokeWidth || 2),
-      visible: !dataset.hidden,
-      showInLegend: true,
-      zIndex: dataset.isRange ? 1 : 2,
-      events: {
-        legendItemClick: function(e) {
-          if (dataset.alwaysVisible) {
+    series: [
+      ...(showProvisionalData && hasProvisionalData ? [{
+        id: 'provisional-data-legend',
+        name: 'Provisional data',
+        type: 'arearange',
+        data: [],
+        color: 'rgba(245, 158, 11, 0.28)',
+        fillOpacity: 1,
+        lineWidth: 0,
+        visible: showProvisionalShading,
+        showInLegend: true,
+        legendIndex: -1,
+        enableMouseTracking: false,
+        includeInDataExport: false,
+        boostThreshold: 0,
+        events: {
+          legendItemClick: function(e) {
             e.preventDefault();
+            toggleProvisionalShading();
             return false;
           }
         }
-      }
-    })),
+      }] : []),
+      ...visibleDatasets.map(dataset => ({
+        name: dataset.label,
+        type: dataset.isRange ? 'arearange' : 'line',
+        data: dataset.isRange 
+          ? dataset.data.map((y, i) => [
+              new Date(displayData.labels[i]).getTime(),
+              y.lower,
+              y.upper
+            ])
+          : dataset.data.map((y, i) => [
+              new Date(displayData.labels[i]).getTime(),
+              y
+            ]),
+        isProduct: dataset.isProduct,
+        isOrganisation: dataset.isOrganisation,
+        isProductGroup: dataset.isProductGroup,
+        isUnit: dataset.isUnit,
+        isIngredient: dataset.isIngredient,
+        numerator: dataset.numerator,
+        denominator: dataset.denominator,
+        color: dataset.color,
+        fillOpacity: dataset.fillOpacity,
+        lineWidth: dataset.isRange ? 0 : (dataset.strokeWidth || 2),
+        visible: !dataset.hidden,
+        showInLegend: true,
+        zIndex: dataset.isRange ? 1 : 2,
+        events: {
+          legendItemClick: function(e) {
+            if (dataset.alwaysVisible) {
+              e.preventDefault();
+              return false;
+            }
+          }
+        }
+      }))
+    ],
     annotations: chartAnnotations,
     credits: {
       enabled: true,
