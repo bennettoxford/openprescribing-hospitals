@@ -6,6 +6,7 @@
   import { Chart} from '@highcharts/svelte';
   import { chartStore } from '../../stores/chartStore.js';
   import { exportAnalysisDataToCSV } from '../../utils/csvExport.js';
+  import { createChartAnnotations, getXAxisRange } from '../../utils/chartAnnotations.js';
   import Modal from './Modal.svelte';
 
   const dispatch = createEventDispatcher();
@@ -54,7 +55,11 @@
   $: shouldUseBoost = visibleDatasets && visibleDatasets.length > 20 && 
                     config.mode !== 'trust';
 
-  $: chartAnnotations = showAnnotations ? createChartAnnotations(annotations, config.yAxisRange || [0, 100]) : [];
+  $: xAxisRange = getXAxisRange(data?.labels);
+
+  $: chartAnnotations = showAnnotations
+    ? createChartAnnotations(annotations, config.yAxisRange || [0, 100], xAxisRange)
+    : [];
   
   function toggleAnnotations() {
     showAnnotations = !showAnnotations;
@@ -131,104 +136,6 @@
       }
     }] : [])
   ];
-
-  function parseAnnotations(annotationsData) {
-    try {
-      if (!annotationsData || annotationsData === '[]' ) {
-        return [];
-      }
- 
-      if (typeof annotationsData === 'string') {
-        return JSON.parse(annotationsData);
-      } else {
-        return [];
-      }
-    } catch (error) {
-      console.error('Failed to parse annotations:', error);
-      return [];
-    }
-  }
-
-  function createChartAnnotations(annotationsData, yAxisRange = [0, 100]) {
-    const parsedAnnotations = parseAnnotations(annotationsData);
-    
-    if (!parsedAnnotations || parsedAnnotations.length === 0) {
-      return [];
-    }
-    
-    const annotations = [];
-    
-    parsedAnnotations.forEach((annotation, index) => {
-      const annotationDate = new Date(annotation.date).getTime();
-      
-      // First annotation: Fixed vertical line
-      annotations.push({
-        id: `annotation-line-${index}-${annotation.date}`,
-        draggable: false,
-        shapes: [{
-          type: 'path',
-          points: [{
-            xAxis: 0,
-            yAxis: 0,
-            x: annotationDate,
-            y: yAxisRange[0]
-          }, {
-            xAxis: 0,
-            yAxis: 0,
-            x: annotationDate,
-            y: yAxisRange[1]
-          }],
-          stroke: annotation.colour || '#DC3220',
-          strokeWidth: 2,
-          dashStyle: 'Dash',
-          fill: 'none'
-        }]
-      });
-      
-      // Second annotation: Draggable label
-      annotations.push({
-        id: `annotation-label-${index}-${annotation.date}`,
-        draggable: 'y',
-        labelOptions: {
-          allowOverlap: true,
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
-          borderColor: annotation.colour || '#DC3220',
-          borderRadius: 4,
-          borderWidth: 1,
-          style: {
-            color: '#333',
-            fontSize: '12px',
-            fontWeight: 'normal',
-            width: 'auto',
-            minWidth: '200px',
-            maxWidth: '500px',
-            whiteSpace: 'normal',
-            textAlign: 'left',
-            cursor: 'ns-resize'
-          },
-          useHTML: true,
-          shape: 'rect',
-        },
-        labels: [{
-          point: {
-            xAxis: 0,
-            yAxis: 0,
-            x: annotationDate,
-            y: yAxisRange[1] * 0.9
-          },
-          text: annotation.description ? 
-            `<div style="padding: 6px 10px; min-width: 200px; max-width: 500px; word-wrap: break-word;">
-              <div style="font-weight: 600; margin-bottom: 3px; line-height: 1.2;">${annotation.label}</div>
-              <div style="color: #666; font-size: 11px; line-height: 1.3; word-wrap: break-word;">${annotation.description}</div>
-            </div>` : 
-            `<div style="font-weight: 600;padding: 6px 10px; min-width: 200px;">${annotation.label}</div>`,
-          useHTML: true
-        }]
-      });
-    });
-    
-    return annotations;
-  }
 
   $: finalChartOptions = {
     ...chartOptions,
