@@ -25,7 +25,7 @@ from ..models import (
     Region,
     ICB,
 )
-from ..utils import get_organisation_data
+from ..utils import get_organisation_data, get_provisional_date_range
 from ..search import MAX_ANALYSIS_VMP_COUNT
 from ..measure_denominators import (
     compute_rate_from_totals,
@@ -830,6 +830,7 @@ class BaseMeasureItemView(TemplateView):
             "uses_admissions_denominator": measure_uses_admissions_denominator(measure),
             "measure_y_axis_label": measure.y_axis_label or "",
             "annotations": json.dumps(annotations_data, cls=DjangoJSONEncoder),
+            "provisional_date_range": json.dumps(get_provisional_date_range()),
             "default_view_mode": measure.default_view_mode,
             "lower_is_better": measure.lower_is_better,
         }

@@ -4,6 +4,7 @@ import os
 from collections import defaultdict
 from datetime import datetime, timedelta
 from django.conf import settings
+from django.db.models import Max, Min
 
 
 from .models import Organisation, Region, CancerAlliance, DataStatus
@@ -15,6 +16,20 @@ def get_quantity_months():
         DataStatus.objects.order_by('year_month').values_list('year_month', flat=True)
     )
     return [d.strftime('%Y-%m-%d') for d in dates]
+
+
+def get_provisional_date_range():
+    """Return earliest and latest provisional month (YYYY-MM-DD) from DataStatus, or None if none exist."""
+    provisional_dates = DataStatus.objects.filter(file_type='provisional').aggregate(
+        start=Min('year_month'),
+        end=Max('year_month'),
+    )
+    if not provisional_dates['start'] or not provisional_dates['end']:
+        return None
+    return {
+        'start': provisional_dates['start'].strftime('%Y-%m-%d'),
+        'end': provisional_dates['end'].strftime('%Y-%m-%d'),
+    }
 
 
 def get_organisation_data():
