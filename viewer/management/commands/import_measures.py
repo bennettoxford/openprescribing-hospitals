@@ -1,3 +1,4 @@
+import math
 import re
 import yaml
 from pathlib import Path
@@ -109,23 +110,14 @@ class Command(BaseCommand):
         MeasureAnnotation.objects.filter(measure=measure).delete()
         
         for annotation_data in annotations_data:
-            try:
-                if isinstance(annotation_data['date'], str):
-                    date_obj = datetime.strptime(annotation_data['date'], '%Y-%m-%d').date()
-                else:
-                    date_obj = annotation_data['date']
-                
-                MeasureAnnotation.objects.create(
-                    measure=measure,
-                    date=date_obj,
-                    label=annotation_data['label'],
-                    description=annotation_data.get('description', ''),
-                    colour=annotation_data.get('colour', '#DC3220'),
-                )
-            except (KeyError, ValueError) as e:
-                self.stdout.write(
-                    self.style.WARNING(f'Invalid annotation data for {measure.slug}: {str(e)}')
-                )
+            MeasureAnnotation.objects.create(
+                measure=measure,
+                date=annotation_data.get('date'),
+                value=annotation_data.get('value'),
+                label=annotation_data['label'],
+                description=annotation_data.get('description', ''),
+                colour=annotation_data['colour'],
+            )
 
 _CHANGELOG_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}): \S.*$")
 
@@ -315,6 +307,42 @@ def _check_measure_group_is_defined(value, group_names):
         raise SchemaError(f'measure_group must be one of: {allowed}')
 
 
+_HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def validate_annotations(annotations):
+    for index, annotation in enumerate(annotations or [], start=1):
+        label = annotation.get('label')
+        if not isinstance(label, str) or not label.strip():
+            raise SchemaError(f'Annotation {index} must have a non-empty string label')
+
+        ann_date = annotation.get('date')
+        ann_value = annotation.get('value')
+        if (ann_date is None) == (ann_value is None):
+            raise SchemaError(
+                f'Annotation {index} must set exactly one of date (vertical line) '
+                'or value (horizontal line)'
+            )
+        if ann_date is not None and (ann_date == '' or not validate_date_format(ann_date)):
+            raise SchemaError(f'Annotation {index} date must be in format YYYY-MM-DD')
+        if ann_value is not None and (
+            isinstance(ann_value, bool)
+            or not isinstance(ann_value, (int, float))
+            or not math.isfinite(ann_value)
+        ):
+            raise SchemaError(f'Annotation {index} value must be a number')
+
+        description = annotation.get('description')
+        if description is not None and not isinstance(description, str):
+            raise SchemaError(f'Annotation {index} description must be a string')
+
+        colour = annotation.get('colour')
+        if not isinstance(colour, str) or not _HEX_COLOUR.match(colour):
+            raise SchemaError(
+                f'Annotation {index} colour must be a 6-digit hex code (e.g. #1F2937)'
+            )
+
+
 def validate_measure_yaml(data, group_names=None):
     schema = Schema({
         'name': And(str),
@@ -393,6 +421,7 @@ def validate_measure_yaml(data, group_names=None):
     
     schema.validate(data)
     _check_measure_group_is_defined(data.get('measure_group'), group_names)
+    validate_annotations(data.get('annotations'))
 
     if data.get('status') == 'archived':
         if not data.get('archive_date'):

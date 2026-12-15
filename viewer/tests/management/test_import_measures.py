@@ -1,7 +1,7 @@
 import pytest
 from datetime import date, datetime, timedelta
 from django.core.management import call_command
-from viewer.models import Measure, MeasureGroup, MeasureTag
+from viewer.models import Measure, MeasureAnnotation, MeasureGroup, MeasureTag
 from viewer.management.commands.import_measures import (
     validate_measure_yaml,
     validate_measure_tags,
@@ -658,3 +658,81 @@ status: in_development
 
         group = MeasureGroup.objects.get(slug='low-value-prescribing')
         assert group.flagship_measure is None
+
+    def test_validate_measure_yaml_valid_annotations(self, valid_measure_data):
+        valid_measure_data['annotations'] = [
+            {'date': '2025-01-01', 'label': 'Vertical event', 'colour': '#DC3220'},
+            {'value': 12.5, 'label': 'Target', 'colour': '#1F2937'},
+        ]
+        validate_measure_yaml(valid_measure_data)
+
+    @pytest.mark.parametrize(
+        'annotation, error',
+        [
+            ({'label': 'Neither', 'colour': '#DC3220'}, 'exactly one of date'),
+            ({'date': '2025-01-01', 'value': 39, 'label': 'Both', 'colour': '#DC3220'}, 'exactly one of date'),
+            ({'date': '', 'label': 'Empty date', 'colour': '#DC3220'}, 'YYYY-MM-DD'),
+            ({'value': 'high', 'label': 'Bad value', 'colour': '#fb8f2b'}, 'value must be a number'),
+            ({'value': True, 'label': 'Bool value', 'colour': '#fb8f2b'}, 'value must be a number'),
+            ({'value': 39, 'label': 'Missing colour'}, '6-digit hex code'),
+            ({'value': 39, 'label': 'Bad colour', 'colour': 'red'}, '6-digit hex code'),
+        ],
+    )
+    def test_validate_measure_yaml_invalid_annotations(self, valid_measure_data, annotation, error):
+        valid_measure_data['annotations'] = [annotation]
+        with pytest.raises(SchemaError, match=error):
+            validate_measure_yaml(valid_measure_data)
+
+    @pytest.mark.django_db
+    def test_command_imports_vertical_and_horizontal_annotations(self, tmp_path, measure_tags):
+        measures_dir = tmp_path / 'measures'
+        measures_dir.mkdir()
+        test_measure_dir = measures_dir / 'annotated-measure'
+        test_measure_dir.mkdir()
+        (test_measure_dir / 'vmps.sql').write_text('')
+
+        today = datetime.now().date()
+        next_review = (today + timedelta(days=180)).strftime('%Y-%m-%d')
+        (test_measure_dir / 'definition.yaml').write_text(f"""
+name: Annotated Measure
+short_name: Annotated
+description: Test description
+why_it_matters: Test why it matters
+how_is_it_calculated: Test calculation method
+tags: ['test-tag-1']
+quantity_type: ddd
+authored_by: Test Author
+checked_by: Test Checker
+date_reviewed: '{today}'
+next_review: '{next_review}'
+status: in_development
+annotations:
+  - date: 2024-11-27
+    label: "Guidelines published"
+    colour: "#DC3220"
+  - value: 39
+    label: "Access category target by 2029"
+    description: "NHS England target"
+    colour: "#fb8f2b"
+""")
+
+        with patch('viewer.management.commands.import_measures.Path') as mock_path:
+            mock_path.return_value.parent.parent.parent = tmp_path
+            call_command('import_measures', 'annotated-measure')
+
+        measure = Measure.objects.get(slug='annotated-measure')
+        annotations = list(MeasureAnnotation.objects.filter(measure=measure))
+        assert len(annotations) == 2
+
+        vertical = next(a for a in annotations if a.date is not None)
+        assert vertical.date == date(2024, 11, 27)
+        assert vertical.value is None
+        assert vertical.label == 'Guidelines published'
+        assert vertical.colour == '#DC3220'
+
+        horizontal = next(a for a in annotations if a.value is not None)
+        assert horizontal.date is None
+        assert horizontal.value == 39.0
+        assert horizontal.label == 'Access category target by 2029'
+        assert horizontal.description == 'NHS England target'
+        assert horizontal.colour == '#fb8f2b'

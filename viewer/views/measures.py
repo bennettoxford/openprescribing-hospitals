@@ -776,11 +776,12 @@ class BaseMeasureItemView(TemplateView):
 
         annotations = MeasureAnnotation.objects.filter(
             measure=measure
-        ).values('date', 'label', 'description', 'colour')
+        ).values('date', 'value', 'label', 'description', 'colour')
         
         annotations_data = [
             {
-                'date': annotation['date'].isoformat(),
+                'date': annotation['date'].isoformat() if annotation['date'] else None,
+                'value': annotation['value'],
                 'label': annotation['label'],
                 'description': annotation['description'],
                 'colour': annotation['colour'],
