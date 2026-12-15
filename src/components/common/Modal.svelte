@@ -39,7 +39,7 @@
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
 
       <div
-        class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle {sizeClasses[size]} w-full"
+        class="relative z-10 inline-block overflow-hidden text-left align-bottom transition-all bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle {sizeClasses[size]} w-full"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-headline"

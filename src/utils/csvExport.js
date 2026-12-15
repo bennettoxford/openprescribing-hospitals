@@ -33,7 +33,7 @@ export function convertPercentilesToCSV(percentilesData) {
 
         [5, 15, 25, 35, 45, 50, 55, 65, 75, 85, 95].forEach(percentile => {
             const percentileData = monthPercentiles.find(p => p.percentile === percentile);
-            const value = percentileData ? percentileData.quantity : '';
+            const value = percentileData && percentileData.quantity != null ? percentileData.quantity : '';
             monthValues.push(value);
         });
 
@@ -256,4 +256,100 @@ export function exportAnalysisDataToCSV(data, excludedVmps = [], selectedTrusts 
     }
 
     downloadCompressedCSV(csvContent, percentilesCsvContent, filename, trustsSummaryCsvContent);
+}
+
+function escapeCSV(value) {
+    return `"${String(value ?? '').replace(/"/g, '""')}"`;
+}
+
+function sortByMonth(points) {
+    return [...points].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+/**
+ * Convert measure data to CSV format for the active view mode.
+ * Does not include percentiles (those are exported in a separate CSV file).
+ * @param {Object} options
+ * @param {string} options.mode - 'trust' | 'icb' | 'region' | 'national'
+ * @param {Object} options.orgData - Parsed org_data object from measure view
+ * @param {Array} options.regionData - Parsed region_data array
+ * @param {Array} options.icbData - Parsed icb_data array
+ * @param {Object} options.nationalData - Parsed national_data object
+ * @param {Array|null} options.selectedItems - Selected org/ICB/region names (empty/null exports all)
+ * @param {boolean} options.hasDenominators - Whether the measure has numerator/denominator values
+ * @returns {string} CSV formatted measure data
+ */
+export function convertMeasureDataToCSV({
+    mode,
+    orgData,
+    regionData,
+    icbData,
+    nationalData,
+    selectedItems,
+    hasDenominators,
+}) {
+    const valueHeaders = hasDenominators ? ['Numerator', 'Denominator', 'Value'] : ['Value'];
+    const values = (point) => (
+        hasDenominators
+            ? [point.numerator, point.denominator, point.quantity]
+            : [point.quantity]
+    );
+
+    let headers;
+    let series;
+    if (mode === 'trust') {
+        const {
+            organisations = [],
+            org_regions = {},
+            org_icbs = {},
+            trust_types = {},
+        } = orgData || {};
+        headers = ['Trust Code', 'Trust Name', 'Region', 'ICB', 'Trust Type'];
+        series = organisations.map(org => ({
+            name: org.name,
+            data: org.data || [],
+            cols: [
+                org.ods_code,
+                escapeCSV(org.name),
+                escapeCSV(org_regions[org.name]),
+                escapeCSV(org_icbs[org.name]),
+                escapeCSV(trust_types[org.name]),
+            ],
+        }));
+    } else if (mode === 'national') {
+        headers = [];
+        series = [{ name: '', data: nationalData?.data || [], cols: [] }];
+    } else {
+        const label = mode === 'icb' ? 'ICB' : 'Region';
+        headers = [`${label} Code`, `${label} Name`];
+        series = ((mode === 'icb' ? icbData : regionData) || []).map(item => ({
+            name: item.name,
+            data: item.data || [],
+            cols: [item.code, escapeCSV(item.name)],
+        }));
+    }
+
+    const selected = selectedItems?.length ? new Set(selectedItems) : null;
+    const rows = series
+        .filter(s => s.data.length > 0 && (!selected || selected.has(s.name)))
+        .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+        .flatMap(s => sortByMonth(s.data).map(point => [point.month, ...s.cols, ...values(point)].join(',')));
+
+    return rows.length
+        ? [['Date', ...headers, ...valueHeaders].join(','), ...rows].join('\n')
+        : '';
+}
+
+/**
+ * Export measure data to compressed CSV and trigger download.
+ * Percentiles (when provided in trust mode) are placed in a separate CSV file.
+ * @param {Object} options
+ */
+export function exportMeasureDataToCSV({ percentilesData, ...options }) {
+    const csvContent = convertMeasureDataToCSV(options);
+    const percentilesCsvContent = convertPercentilesToCSV(percentilesData);
+
+    const timestamp = new Date().toISOString().split('T')[0];
+
+    downloadCompressedCSV(csvContent, percentilesCsvContent, `measure_${timestamp}`);
 }

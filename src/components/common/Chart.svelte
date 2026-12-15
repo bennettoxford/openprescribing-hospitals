@@ -5,7 +5,7 @@
   import Highcharts from '../../utils/highchartsInit.js';
   import { Chart} from '@highcharts/svelte';
   import { chartStore } from '../../stores/chartStore.js';
-  import { exportAnalysisDataToCSV } from '../../utils/csvExport.js';
+  import { exportAnalysisDataToCSV, exportMeasureDataToCSV } from '../../utils/csvExport.js';
   import { createChartAnnotations, getXAxisRange } from '../../utils/chartAnnotations.js';
   import {
     EXPORT_CHART_WIDTH,
@@ -83,15 +83,19 @@
     if (!exportData) return;
 
     try {
-      exportAnalysisDataToCSV(
-        exportData.data,
-        exportData.excludedVmps,
-        exportData.selectedTrusts,
-        exportData.percentilesData,
-        null, // filename
-        exportData.months || [],
-        exportData.allOrganisations || null
-      );
+      if (exportData.type === 'measure') {
+        exportMeasureDataToCSV(exportData);
+      } else {
+        exportAnalysisDataToCSV(
+          exportData.data,
+          exportData.excludedVmps,
+          exportData.selectedTrusts,
+          exportData.percentilesData,
+          null, // filename
+          exportData.months || [],
+          exportData.allOrganisations || null
+        );
+      }
 
       if (typeof window !== 'undefined' && window.plausible) {
         window.plausible('Chart Download', {
@@ -640,14 +644,18 @@
 </div>
 
 <Modal
-  isOpen={showDownloadModal}
-  title="Download Analysis Data"
+  bind:isOpen={showDownloadModal}
+  title={exportData?.type === 'measure' ? 'Download Measure Data' : 'Download Analysis Data'}
   size="md"
 >
   <div class="space-y-4">
     <div class="text-sm text-gray-700">
       <p class="mb-3">
-        You are about to download the raw data for your selected analysis.
+        {#if exportData?.type === 'measure'}
+          You are about to download the raw data for this measure.
+        {:else}
+          You are about to download the raw data for your selected analysis.
+        {/if}
       </p>
 
       <div class="bg-blue-50 border-l-4 border-blue-400 p-3 mb-4">
