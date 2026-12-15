@@ -7,10 +7,13 @@ from viewer.models import (
     DataStatus,
     DDDQuantity,
     ICB,
+    IndicativeCost,
     Measure,
     MeasureVMP,
     Organisation,
     PrecomputedMeasure,
+    PrecomputedMeasureAggregated,
+    PrecomputedPercentile,
     Region,
     TrustAdmission,
     VMP,
@@ -110,3 +113,106 @@ def test_compute_measures_per_1000_admissions(
 
     feb = included.get(organisation=trust, month=months[1])
     assert feb.quantity == pytest.approx(50.0)
+
+
+@pytest.fixture
+def months_around_april_2019():
+    months = [
+        date(2019, 2, 1),
+        date(2019, 3, 1),
+        date(2019, 4, 1),
+        date(2019, 5, 1),
+    ]
+    for m in months:
+        DataStatus.objects.get_or_create(year_month=m)
+    return months
+
+
+@pytest.fixture
+def make_measure(vmp):
+    def _make_measure(slug, quantity_type):
+        measure = Measure.objects.create(
+            name=slug,
+            slug=slug,
+            short_name=slug,
+            quantity_type=quantity_type,
+            why_it_matters="test",
+            how_is_it_calculated="test",
+            status="in_development",
+        )
+        MeasureVMP.objects.create(measure=measure, vmp=vmp, type="numerator")
+        return measure
+
+    return _make_measure
+
+
+@pytest.mark.django_db
+def test_compute_measures_indicative_cost_excludes_pre_april_2019(
+    trust, vmp, months_around_april_2019, make_measure
+):
+    measure = make_measure("indicative-cost-measure", "indicative_cost")
+
+    # Dense array aligned with all months (including pre-April 2019)
+    IndicativeCost.objects.create(
+        vmp=vmp,
+        organisation=trust,
+        data=[0.0, 0.0, 150.0, 250.0],
+    )
+
+    call_command("compute_measures", measure.slug)
+
+    expected_months = months_around_april_2019[2:]
+
+    org_rows = list(
+        PrecomputedMeasure.objects.filter(measure=measure).order_by("month")
+    )
+    assert [row.month for row in org_rows] == expected_months
+    assert [row.quantity for row in org_rows] == [
+        pytest.approx(150.0),
+        pytest.approx(250.0),
+    ]
+
+    percentile_months = list(
+        PrecomputedPercentile.objects.filter(measure=measure, percentile=50)
+        .order_by("month")
+        .values_list("month", "quantity")
+    )
+    assert [m for m, _ in percentile_months] == expected_months
+    assert [q for _, q in percentile_months] == [
+        pytest.approx(150.0),
+        pytest.approx(250.0),
+    ]
+
+    for category in ("national", "region", "icb"):
+        agg_rows = list(
+            PrecomputedMeasureAggregated.objects.filter(
+                measure=measure, category=category
+            ).order_by("month")
+        )
+        assert [row.month for row in agg_rows] == expected_months
+        assert [row.quantity for row in agg_rows] == [
+            pytest.approx(150.0),
+            pytest.approx(250.0),
+        ]
+
+
+@pytest.mark.django_db
+def test_compute_measures_non_indicative_cost_includes_pre_april_2019(
+    trust, vmp, months_around_april_2019, make_measure
+):
+    measure = make_measure("ddd-measure", "ddd")
+
+    DDDQuantity.objects.create(
+        vmp=vmp,
+        organisation=trust,
+        data=[10.0, 20.0, 30.0, 40.0],
+    )
+
+    call_command("compute_measures", measure.slug)
+
+    org_months = list(
+        PrecomputedMeasure.objects.filter(measure=measure)
+        .order_by("month")
+        .values_list("month", flat=True)
+    )
+    assert org_months == months_around_april_2019

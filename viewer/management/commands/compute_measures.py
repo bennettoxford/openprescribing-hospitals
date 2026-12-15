@@ -1,3 +1,4 @@
+from datetime import date
 import math
 import time
 from django.db.models import F
@@ -30,6 +31,9 @@ from viewer.measure_denominators import (
     get_external_denominator,
     get_external_denominator_values_by_org_month,
 )
+
+
+INDICATIVE_COST_MIN_MONTH = date(2019, 4, 1)
 
 
 class Command(BaseCommand):
@@ -67,8 +71,15 @@ class Command(BaseCommand):
             )
             return
 
+        start = (
+            next(i for i, m in enumerate(all_months) if m >= INDICATIVE_COST_MIN_MONTH)
+            if measure.quantity_type == 'indicative_cost'
+            else 0
+        )
+        measure_months = all_months[start:]
+
         self.stdout.write(
-            f"Processing data for {len(all_months)} months from {all_months[0]} to {all_months[-1]}"
+            f"Processing data for {len(measure_months)} months from {measure_months[0]} to {measure_months[-1]}"
         )
 
         model_mapping = {
@@ -174,7 +185,7 @@ class Command(BaseCommand):
         )
 
         for org_id in measure_orgs:
-            for month in all_months:
+            for month in measure_months:
                 org_monthly_data[org_id][month] = {'numerator': 0, 'denominator': 0}
 
         numerator_records = subset.filter(vmp__in=numerator_vmps)
@@ -199,9 +210,8 @@ class Command(BaseCommand):
             for record in records_iter:
                 org_id = record['normalised_org_id']
                 data = record.get('data') or []
-                for i, month in enumerate(all_months):
-                    if i < len(data):
-                        org_monthly_data[org_id][month][key] += float(data[i] or 0)
+                for month, value in zip(measure_months, data[start:]):
+                    org_monthly_data[org_id][month][key] += float(value or 0)
 
         add_data_to_org_monthly(numerator_data, 'numerator')
         if is_product_ratio_measure and denominator_data:
@@ -210,7 +220,7 @@ class Command(BaseCommand):
         if is_external_denominator_measure:
             for org_id, monthly_data in org_monthly_data.items():
                 org_denominators = external_denominator_by_org.get(org_id, {})
-                for month in all_months:
+                for month in measure_months:
                     monthly_data[month]['denominator'] = float(
                         org_denominators.get(month, 0)
                     )
@@ -289,7 +299,7 @@ class Command(BaseCommand):
         
         self.stdout.write(f"Organisations with data for percentile calculations: {len(orgs_with_data)} (including predecessors)")
         
-        for month in all_months:
+        for month in measure_months:
             month_values = [
                 org_monthly_data[org_id][month]['value']
                 for org_id in orgs_with_data
