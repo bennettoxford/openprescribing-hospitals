@@ -44,13 +44,14 @@ Within the SCMD, it is possible for issued quantity to be negative (see [Why are
 
 ### What do annotations on measure charts show?
 
-Measure annotations indicate events that may have influenced issuing patterns of products included a given measure. They help to provide context for changes in the data over time.
+Measure annotations indicate events or reference thresholds that help provide context for changes in the data over time.
 
 For example, annotations might mark:
 - Patent expiries that could affect product choice
 - Changes in clinical guidance
 - Introduction of new treatments
 - Policy changes affecting issuing
+- National targets or thresholds defined in guidelines
 
 ### Can I hide annotations on measure charts?
 
