@@ -308,14 +308,14 @@ class WHORouteAdmin(admin.ModelAdmin):
 
 @admin.register(MeasureAnnotation)
 class MeasureAnnotationAdmin(admin.ModelAdmin):
-    list_display = ('measure', 'date', 'label', 'colour')
+    list_display = ('measure', 'date', 'value', 'label', 'colour')
     list_filter = ('measure', 'date', 'colour')
     search_fields = ('measure__name', 'label', 'description')
-    ordering = ('measure', 'date')
+    ordering = ('measure', 'date', 'value')
     
     fieldsets = (
         (None, {
-            'fields': ('measure', 'date', 'label')
+            'fields': ('measure', 'date', 'value', 'label')
         }),
         ('Additional Information', {
             'fields': ('description', 'colour'),

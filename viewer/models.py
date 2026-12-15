@@ -819,30 +819,57 @@ class AWAREVMPMapping(models.Model):
         ]
 
 class MeasureAnnotation(models.Model):
-    """Data annotations for measures - vertical lines with labels on charts"""
+    """Data annotations for measures - lines with labels on charts.
+
+    Set `date` for a vertical line or `value` for a horizontal line (exactly one).
+    """
+
     measure = models.ForeignKey(
-        Measure, 
-        on_delete=models.CASCADE, 
-        related_name="annotations"
+        Measure,
+        on_delete=models.CASCADE,
+        related_name="annotations",
     )
-    date = models.DateField(help_text="Date when the annotation should appear")
-    label = models.CharField(max_length=255, help_text="Label to display on the annotation")
+    date = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Date when a vertical annotation should appear",
+    )
+    value = models.FloatField(
+        null=True,
+        blank=True,
+        help_text="Y-axis value where a horizontal annotation should appear",
+    )
+    label = models.CharField(
+        max_length=255, help_text="Label to display on the annotation"
+    )
     description = models.TextField(
-        null=True, 
-        blank=True, 
-        help_text="Optional description for the annotation"
+        null=True,
+        blank=True,
+        help_text="Optional description for the annotation",
     )
     colour = models.CharField(
-        max_length=7, 
-        default="#DC3220", 
-        help_text="Colour of the annotation line (hex code)"
+        max_length=7,
+        help_text="Colour of the annotation line (hex code)",
     )
 
     class Meta:
-        ordering = ['date']
+        ordering = ["date", "value"]
         indexes = [
-            models.Index(fields=['measure', 'date']),
+            models.Index(fields=["measure", "date"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(date__isnull=False, value__isnull=True)
+                    | models.Q(date__isnull=True, value__isnull=False)
+                ),
+                name="measure_annotation_date_xor_value",
+                violation_error_message=(
+                    "Set either date (vertical line) or value (horizontal line), not both."
+                ),
+            ),
         ]
 
     def __str__(self):
-        return f"{self.measure.name} - {self.label} ({self.date})"
+        position = self.date if self.date is not None else self.value
+        return f"{self.measure.name} - {self.label} ({position})"

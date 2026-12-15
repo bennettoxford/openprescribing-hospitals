@@ -39,11 +39,15 @@ default_view_mode: trust # Default view mode (trust, icb, region, national)
 changelog: | # Optional. Each line is "- YYYY-MM-DD: description"
     - 2025-05-07: First published
     - 2026-10-20: Added product
-annotations:  # Optional data annotations - vertical lines with labels on charts
+annotations:  # Optional. Set either date (vertical line) or value (horizontal line), not both
     - date: 2025-08-01
       label: "Annotation label"
       description: "Annotation description"
-      colour: "#DC3220"
+      colour: "#DC3220"  # Required 6-digit hex code
+    - value: 39  # Y-axis threshold/target value
+      label: "Target label"
+      description: "Optional target description"
+      colour: "#fb8f2b"  # Required 6-digit hex code
 ```
 
 Set `lower_is_better: null` for measures where we do not apply a better/worse interpretation.

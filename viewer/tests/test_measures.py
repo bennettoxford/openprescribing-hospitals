@@ -5,6 +5,7 @@ from html import unescape
 import pytest
 from datetime import date
 
+from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
 from viewer.models import (
@@ -12,6 +13,7 @@ from viewer.models import (
     ICB,
     Organisation,
     Measure,
+    MeasureAnnotation,
     MeasureGroup,
     MeasureVMP,
     PrecomputedMeasure,
@@ -323,4 +325,59 @@ class TestMeasureGroups:
         content = response.content.decode()
         assert 'data-measure-group-members' not in content
         assert 'Old PFS' not in content
+
+
+@pytest.mark.django_db
+class TestMeasureAnnotationsContext:
+    def test_measure_page_serializes_vertical_and_horizontal_annotations(self, client):
+        measure = _published_measure('aware-test', 'AWaRe test')
+        MeasureAnnotation.objects.create(
+            measure=measure,
+            date=date(2024, 11, 27),
+            label='Guideline update',
+            colour='#0090C1',
+        )
+        MeasureAnnotation.objects.create(
+            measure=measure,
+            value=39,
+            label='Access category target by 2029',
+            description='NHS England target',
+            colour='#fb8f2b',
+        )
+
+        response = client.get('/measures/aware-test/')
+        assert response.status_code == 200
+        annotations = json.loads(response.context['annotations'])
+        assert len(annotations) == 2
+
+        vertical = next(a for a in annotations if a['date'] is not None)
+        assert vertical['date'] == '2024-11-27'
+        assert vertical['value'] is None
+        assert vertical['label'] == 'Guideline update'
+        assert vertical['colour'] == '#0090C1'
+
+        horizontal = next(a for a in annotations if a['value'] is not None)
+        assert horizontal['date'] is None
+        assert horizontal['value'] == 39.0
+        assert horizontal['label'] == 'Access category target by 2029'
+        assert horizontal['description'] == 'NHS England target'
+        assert horizontal['colour'] == '#fb8f2b'
+
+    @pytest.mark.parametrize(
+        'kwargs',
+        [
+            {'date': None, 'value': None},
+            {'date': date(2025, 1, 1), 'value': 39.0},
+        ],
+    )
+    def test_annotation_requires_exactly_one_of_date_or_value(self, kwargs):
+        measure = _published_measure('constraint-test', 'Constraint test')
+        with pytest.raises(IntegrityError):
+            with transaction.atomic():
+                MeasureAnnotation.objects.create(
+                    measure=measure,
+                    label='Invalid annotation',
+                    colour='#DC3220',
+                    **kwargs,
+                )
 
