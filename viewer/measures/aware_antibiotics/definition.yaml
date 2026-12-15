@@ -40,3 +40,8 @@ date_reviewed: 2026-04-08 # Date of last review (YYYY-MM-DD)
 next_review: 2027-04-01 # Date of next scheduled review (YYYY-MM-DD)
 first_published: 2026-04-01 # Date of first publication (YYYY-MM-DD)
 status: published
+annotations:
+    - value: 39
+      label: "Access category target by 2029"
+      description: "NHS England target of 61% Access antibiotics (39% Watch or Reserve)"
+      colour: "#fb8f2b"
