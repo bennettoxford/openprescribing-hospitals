@@ -634,7 +634,7 @@
 </div>
 
 <Modal
-  isOpen={showDownloadModal}
+  bind:isOpen={showDownloadModal}
   title={exportData?.type === 'measure' ? 'Download Measure Data' : 'Download Analysis Data'}
   size="md"
 >
