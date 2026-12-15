@@ -7,6 +7,12 @@
   import { chartStore } from '../../stores/chartStore.js';
   import { exportAnalysisDataToCSV } from '../../utils/csvExport.js';
   import { createChartAnnotations, getXAxisRange } from '../../utils/chartAnnotations.js';
+  import {
+    EXPORT_CHART_WIDTH,
+    EXPORT_MIN_HEIGHT,
+    EXPORT_LEGEND_OPTIONS,
+    resizeChartForExportLegend
+  } from '../../utils/chartExport.js';
   import Modal from './Modal.svelte';
 
   const dispatch = createEventDispatcher();
@@ -201,6 +207,9 @@
             xDomain: [event.target.xAxis[0].min, event.target.xAxis[0].max],
             yDomain: [event.target.yAxis[0].min, event.target.yAxis[0].max]
           });
+        },
+        getSVG: function(event) {
+          resizeChartForExportLegend(event.chartCopy);
         }
       },
       spacingRight: 20,
@@ -573,9 +582,10 @@
       },
       chartOptions: {
         chart: {
-          width: 1120,
-          height: 630
+          width: EXPORT_CHART_WIDTH,
+          height: EXPORT_MIN_HEIGHT
         },
+        legend: EXPORT_LEGEND_OPTIONS,
         credits: {
           enabled: true,
           useHTML: true,
