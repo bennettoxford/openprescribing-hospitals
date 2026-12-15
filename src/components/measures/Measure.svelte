@@ -874,6 +874,30 @@
 
     $: percentilesDisabled = trusts.filter(trust => $orgdataStore[trust]?.available).length < 30;
 
+    $: measureSelectedItems = $selectedMode === 'trust'
+        ? Array.from($visibleTrusts)
+        : $selectedMode === 'region'
+            ? Array.from($visibleRegions)
+            : $selectedMode === 'icb'
+                ? Array.from($visibleICBs)
+                : null;
+
+    $: measureExportData = {
+        type: 'measure',
+        mode: $selectedMode,
+        orgData: parsedOrgData,
+        regionData: parsedRegionData,
+        icbData: parsedIcbData,
+        nationalData: $nationalStore,
+        selectedItems: measureSelectedItems,
+        percentilesData: (
+            $selectedMode === 'trust'
+            && $showPercentiles
+            && !percentilesDisabled
+        ) ? ($percentileStore || []) : [],
+        hasDenominators: shouldShowNumeratorDenominator,
+    };
+
     function handlePercentileToggle() {
         if (!percentilesDisabled) {
             showPercentiles.update(v => !v);
@@ -982,6 +1006,7 @@
                     store={measureChartStore}
                     {chartOptions}
                     {annotations}
+                    exportData={measureExportData}
                 />
             {/if}
         </div>
