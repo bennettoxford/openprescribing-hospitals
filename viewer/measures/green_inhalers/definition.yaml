@@ -29,10 +29,10 @@ lower_is_better: true
 authored_by: Chris Wood # Name of original author
 checked_by: Richard Croker # Name of clinical/technical reviewer
 first_published: 2025-05-07 # Date of first publication (YYYY-MM-DD)
-date_reviewed: 2026-12-08 # Date of last review (YYYY-MM-DD)
-next_review: 2027-12-08 # Date of next scheduled review (YYYY-MM-DD)
+date_reviewed: 2026-12-15 # Date of last review (YYYY-MM-DD)
+next_review: 2027-12-15 # Date of next scheduled review (YYYY-MM-DD)
 changelog: |
   - 2025-05-07: First published. Authored by Chris Wood, checked by Richard Croker.
   - 2026-10-20: Updated to exclude Trixeo inhaler from numerator as this has low carbon propellant HFO-1234ze(E), updated text to reflect this change. Reviewed by Chris Wood, checked by Vicky Speed.
-  - 2026-12-08: Updated text to include information on the lower-GWP propellant HFA-152a and explain the limitations of identifying lower-GWP inhalers in VMP-level data. Reviewed by Chris Wood, checked by TBC.
+  - 2026-12-15: Updated text to include information on the lower-GWP propellant HFA-152a and explain the limitations of identifying lower-GWP inhalers in VMP-level data. Reviewed by Chris Wood, checked by Vicky Speed.
 status: published
