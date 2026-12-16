@@ -69,6 +69,7 @@ expressed_as_mapped AS (
       WHEN dmd.vmp_code = '12313711000001105' AND ddd.ddd_comment = 'Fe2+' THEN 5.6 -- Ferrous sulfate 140mg/5ml oral solution
       WHEN dmd.vmp_code = '8513511000001107' AND ddd.ddd_comment = 'Fe2+' THEN 25 -- Ferrous sulfate 625mg/5ml oral solution
       WHEN dmd.vmp_code = '8513311000001101' AND ddd.ddd_comment = 'Fe2+' THEN 2.4 -- Ferrous sulfate 60mg/5ml oral solution
+      WHEN dmd.vmp_code = '12617411000001102' AND ddd.ddd_comment = 'Fe2+' THEN 2 -- Ferrous sulfate 50mg/5ml oral solution
       WHEN dmd.vmp_code = '41985211000001107' AND ddd.ddd_comment = 'Fe2+' THEN 65 -- Ferrous sulfate 200mg tablets
       WHEN dmd.vmp_code = '41985111000001101' AND ddd.ddd_comment = 'Fe2+' THEN 35 -- Ferrous gluconate 300mg tablets
       WHEN dmd.vmp_code = '12661411000001106' AND ddd.ddd_comment = 'Fe2+' THEN 25 -- Ferrous sulfate 125mg/ml oral drops sugar free
@@ -106,7 +107,7 @@ expressed_as_mapped AS (
       WHEN dmd.vtm = '775939007' AND ddd.ddd_comment = 'Fe' THEN ingredient.strnt_nmrtr_uom_name -- Ferric carboxymaltose
 
       -- Iron products expressed as Fe2+
-      WHEN dmd.vmp_code IN ('41984711000001104', '41984811000001107', '41985011000001102', '38898111000001109', '39108711000001103', '7820811000001101', '12313711000001105', '8513511000001107', '8513311000001101', '41985211000001107', '41985111000001101', '12661411000001106', '39107411000001105') AND ddd.ddd_comment = 'Fe2+' THEN 'mg'
+      WHEN dmd.vmp_code IN ('41984711000001104', '41984811000001107', '41985011000001102', '38898111000001109', '39108711000001103', '7820811000001101', '12313711000001105', '8513511000001107', '8513311000001101', '12617411000001102', '41985211000001107', '41985111000001101', '12661411000001106', '39107411000001105') AND ddd.ddd_comment = 'Fe2+' THEN 'mg'
 
       -- Anticoagulants
       WHEN dmd.vtm = '775768002' AND ddd.ddd_comment = 'anti Xa' THEN 'unit' -- Enoxaparin (converted from mg to units)
