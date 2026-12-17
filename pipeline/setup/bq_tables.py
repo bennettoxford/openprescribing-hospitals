@@ -51,7 +51,7 @@ ORGANISATION_TABLE_SPEC = TableSpec(
     project_id=PROJECT_ID,
     dataset_id=DATASET_ID,
     table_id=ORGANISATION_TABLE_ID,
-    description="Details for all NHS Trusts (identified using the following role codes: RO197, RO24) obtained using the ORD API",
+    description="Details for all NHS Trusts (identified using the following role codes: RO197, RO24) obtained using the ODS FHIR API",
     schema=[
         bigquery.SchemaField(
             "ods_code", "STRING", mode="REQUIRED", description="ODS code of the organisation"
@@ -114,7 +114,7 @@ ORGANISATION_TABLE_SPEC = TableSpec(
             "region",
             "STRING",
             mode="NULLABLE",
-            description="Region of the organisation (through the ICB)",
+            description="Region of the organisation",
         ),
         bigquery.SchemaField(
             "icb_code",
