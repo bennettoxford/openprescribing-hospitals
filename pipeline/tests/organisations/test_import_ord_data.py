@@ -1,560 +1,381 @@
+import pandas as pd
 import pytest
 from unittest.mock import Mock, patch
+
 from pipeline.organisations.import_ord_data import (
-    fetch_all_trusts_from_ord,
-    fetch_org_details,
-    process_org_details,
-    get_icb_regions,
+    FHIR_PROPERTY_EXTENSION_URL,
+    ODS_ORG_SYSTEM,
+    extract_expansion_properties,
+    fetch_all_trusts_from_fhir,
+    fetch_org_names,
     format_org_name,
+    import_ord_data,
+    process_org_details,
     resolve_ultimate_successors,
-    create_org_mapping_df,
 )
 
-@pytest.fixture
-def sample_org_response_ro197():
+
+def _make_prop_ext(code, value_key, value):
     return {
-        "Organisations": [
-            {
-                "Name": "SAMPLE ACUTE NHS FOUNDATION TRUST",
-                "OrgId": "ABC1",
-                "Status": "Active",
-                "OrgRecordClass": "RC1",
-                "PostCode": "SW1A 1AA",
-                "LastChangeDate": "2023-12-01",
-                "PrimaryRoleId": "RO197",
-                "PrimaryRoleDescription": "NHS TRUST",
-                "OrgLink": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/ABC1"
-            },
-            {
-                "Name": "NEW MERGED TRUST NHS FOUNDATION TRUST",
-                "OrgId": "GHI3",
-                "Status": "Active",
-                "OrgRecordClass": "RC1",
-                "PostCode": "E1 6AN",
-                "LastChangeDate": "2023-12-01",
-                "PrimaryRoleId": "RO197",
-                "PrimaryRoleDescription": "NHS TRUST",
-                "OrgLink": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/GHI3"
-            }
-        ]
+        "url": FHIR_PROPERTY_EXTENSION_URL,
+        "extension": [
+            {"url": "code", "valueCode": code},
+            {"url": "value", value_key: value},
+        ],
     }
 
-@pytest.fixture
-def sample_org_response_ro24():
-    return {
-        "Organisations": [
+
+def _make_fhir_entry(
+    code,
+    display,
+    *,
+    country="ENGLAND",
+    postcode=None,
+    leg_start=None,
+    leg_end=None,
+    op_start=None,
+    op_end=None,
+    icb=None,
+    nhser=None,
+    successors=None,
+    predecessors=None,
+    inactive=False,
+):
+    extensions = []
+    if inactive:
+        extensions.append(
             {
-                "Name": "OLD TRUST NHS FOUNDATION TRUST",
-                "OrgId": "DEF2",
-                "Status": "Inactive",
-                "OrgRecordClass": "RC1",
-                "PostCode": "E1 6AN",
-                "LastChangeDate": "2022-04-01",
-                "PrimaryRoleId": "RO24",
-                "PrimaryRoleDescription": "MENTAL HEALTH TRUST",
-                "OrgLink": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/DEF2"
-            },
-            {
-                "Name": "ANOTHER OLD TRUST",
-                "OrgId": "JKL4",
-                "Status": "Inactive",
-                "OrgRecordClass": "RC1",
-                "PostCode": "E2 8AN",
-                "LastChangeDate": "2022-04-01",
-                "PrimaryRoleId": "RO24",
-                "PrimaryRoleDescription": "MENTAL HEALTH TRUST",
-                "OrgLink": "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/JKL4"
+                "url": "http://ontoserver.csiro.au/profiles/expansion",
+                "extension": [{"url": "inactive", "valueBoolean": True}],
             }
-        ]
+        )
+    if country is not None:
+        extensions.append(_make_prop_ext("country", "valueString", country))
+    if postcode is not None:
+        extensions.append(_make_prop_ext("postcode", "valueString", postcode))
+    if leg_start is not None:
+        extensions.append(_make_prop_ext("legStartDate", "valueDateTime", leg_start))
+    if leg_end is not None:
+        extensions.append(_make_prop_ext("legEndDate", "valueDateTime", leg_end))
+    if op_start is not None:
+        extensions.append(_make_prop_ext("opStartDate", "valueDateTime", op_start))
+    if op_end is not None:
+        extensions.append(_make_prop_ext("opEndDate", "valueDateTime", op_end))
+    if icb is not None:
+        extensions.append(
+            _make_prop_ext(
+                "ICB",
+                "valueCoding",
+                {
+                    "system": "https://digital.nhs.uk/services/organisation-data-service/CodeSystem/geography-name",
+                    "code": icb,
+                },
+            )
+        )
+    if nhser is not None:
+        extensions.append(
+            _make_prop_ext(
+                "NHSER",
+                "valueCoding",
+                {
+                    "system": "https://digital.nhs.uk/services/organisation-data-service/CodeSystem/geography-name",
+                    "code": nhser,
+                },
+            )
+        )
+    for succ in successors or []:
+        extensions.append(_make_prop_ext("successor", "valueCode", succ))
+    for pred in predecessors or []:
+        extensions.append(_make_prop_ext("predecessor", "valueCode", pred))
+
+    return {
+        "system": ODS_ORG_SYSTEM,
+        "code": code,
+        "display": display,
+        "extension": extensions,
     }
 
+
+def _mock_expansion_response(contains, *, total=None, offset=0):
+    resp = Mock()
+    resp.raise_for_status = Mock()
+    resp.json.return_value = {
+        "resourceType": "ValueSet",
+        "expansion": {
+            "total": len(contains) if total is None else total,
+            "offset": offset,
+            "contains": contains,
+        },
+    }
+    return resp
+
+
 @pytest.fixture
-def sample_non_england_org():
-    return {
-        "XYZ9": {  # Non-English organisation
-            "Organisation": {
-                "Name": "WELSH SAMPLE HOSPITAL",
-                "Date": [
-                    {"Type": "Operational", "Start": "2019-01-01"},
-                    {"Type": "Legal", "Start": "2019-01-01"}
-                ],
-                "OrgId": {"extension": "XYZ9"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "CF10 1AA",
-                        "Country": "WALES",
-                    }
-                }
-            }
+def sample_fhir_orgs():
+    return [
+        _make_fhir_entry(
+            "ABC1",
+            "SAMPLE HOSPITAL NHS FOUNDATION TRUST",
+            country="ENGLAND",
+            postcode="SW1A 1AA",
+            leg_start="2020-01-01",
+            op_start="2020-01-01",
+            icb="ICB1",
+            nhser="REG1",
+        ),
+        _make_fhir_entry(
+            "DEF2",
+            "OLD TRUST NHS FOUNDATION TRUST",
+            country="ENGLAND",
+            postcode="E1 6AN",
+            leg_start="2015-01-01",
+            leg_end="2022-03-31",
+            op_start="2015-01-01",
+            op_end="2022-03-31",
+            icb="ICB2",
+            nhser="REG2",
+            successors=["GHI3"],
+            inactive=True,
+        ),
+        _make_fhir_entry(
+            "GHI3",
+            "NEW MERGED TRUST NHS FOUNDATION TRUST",
+            country="ENGLAND",
+            postcode="E1 6AN",
+            leg_start="2022-04-01",
+            op_start="2022-04-01",
+            icb="ICB2",
+            nhser="REG2",
+            predecessors=["DEF2", "JKL4"],
+        ),
+        _make_fhir_entry(
+            "JKL4",
+            "ANOTHER OLD TRUST",
+            country="ENGLAND",
+            postcode="E2 8AN",
+            leg_start="2010-01-01",
+            leg_end="2022-03-31",
+            op_start="2010-01-01",
+            op_end="2022-03-31",
+            successors=["GHI3"],
+            inactive=True,
+        ),
+        _make_fhir_entry(
+            "XYZ9",
+            "WELSH SAMPLE HOSPITAL",
+            country="WALES",
+            postcode="CF10 1AA",
+            leg_start="2019-01-01",
+            op_start="2019-01-01",
+        ),
+    ]
+
+
+class TestExtractExpansionProperties:
+    def test_extracts_all_value_types_and_ignores_other_extensions(self):
+        entry = _make_fhir_entry(
+            "RR8",
+            "LEEDS TEACHING HOSPITALS NHS TRUST",
+            country="ENGLAND",
+            postcode="LS9 7TF",
+            op_start="1998-04-01",
+            icb="QWO",
+            nhser="Y63",
+            predecessors=["RQR", "RQS"],
+            inactive=True,
+        )
+
+        assert extract_expansion_properties(entry) == {
+            "country": ["ENGLAND"],
+            "postcode": ["LS9 7TF"],
+            "opStartDate": ["1998-04-01"],
+            "ICB": ["QWO"],
+            "NHSER": ["Y63"],
+            "predecessor": ["RQR", "RQS"],
         }
-    }
-
-@pytest.fixture
-def sample_org_details_england_only():
-    return {
-        "ABC1": {  # Standard English NHS Trust with ICB relationship
-            "Organisation": {
-                "Name": "SAMPLE HOSPITAL NHS FOUNDATION TRUST",
-                "Date": [
-                    {"Type": "Operational", "Start": "2020-01-01"},
-                    {"Type": "Legal", "Start": "2020-01-01"}
-                ],
-                "OrgId": {"extension": "ABC1"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "SW1A 1AA",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2020-01-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "ICB1"}},
-                            "id": "RE5",
-                        }
-                    ]
-                }
-            }
-        },
-        "DEF2": {  # Organisation with successors
-            "Organisation": {
-                "Name": "OLD TRUST NHS FOUNDATION TRUST",
-                "Date": [
-                    {"Type": "Operational", "Start": "2015-01-01", "End": "2022-03-31"},
-                    {"Type": "Legal", "Start": "2015-01-01", "End": "2022-03-31"}
-                ],
-                "OrgId": {"extension": "DEF2"},
-                "Status": "Inactive",
-                "LastChangeDate": "2022-04-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "E1 6AN",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2015-01-01"}],
-                            "Status": "Inactive",
-                            "Target": {"OrgId": {"extension": "ICB2"}},
-                            "id": "RE5",
-                        }
-                    ]
-                },
-                "Succs": {
-                    "Succ": [
-                        {
-                            "Date": [{"Type": "Legal", "Start": "2022-04-01"}],
-                            "Type": "Successor",
-                            "Target": {"OrgId": {"extension": "GHI3"}}
-                        }
-                    ]
-                }
-            }
-        },
-        "GHI3": {  # Organisation with predecessors and ICB
-            "Organisation": {
-                "Name": "NEW MERGED TRUST NHS FOUNDATION TRUST",
-                "Date": [
-                    {"Type": "Operational", "Start": "2022-04-01"},
-                    {"Type": "Legal", "Start": "2022-04-01"}
-                ],
-                "OrgId": {"extension": "GHI3"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "E1 6AN",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2022-04-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "ICB2"}},
-                            "id": "RE5",
-                        }
-                    ]
-                },
-                "Succs": {
-                    "Succ": [
-                        {
-                            "Date": [{"Type": "Legal", "Start": "2022-04-01"}],
-                            "Type": "Predecessor",
-                            "Target": {"OrgId": {"extension": "DEF2"}}
-                        },
-                        {
-                            "Date": [{"Type": "Legal", "Start": "2022-04-01"}],
-                            "Type": "Predecessor",
-                            "Target": {"OrgId": {"extension": "JKL4"}}
-                        }
-                    ]
-                }
-            }
-        },
-        "JKL4": {  # Another predecessor organisation
-            "Organisation": {
-                "Name": "ANOTHER OLD TRUST",
-                "Date": [
-                    {"Type": "Operational", "Start": "2010-01-01", "End": "2022-03-31"},
-                    {"Type": "Legal", "Start": "2010-01-01", "End": "2022-03-31"}
-                ],
-                "OrgId": {"extension": "JKL4"},
-                "Status": "Inactive",
-                "LastChangeDate": "2022-04-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "E2 8AN",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Succs": {
-                    "Succ": [
-                        {
-                            "Date": [{"Type": "Legal", "Start": "2022-04-01"}],
-                            "Type": "Successor",
-                            "Target": {"OrgId": {"extension": "GHI3"}}
-                        }
-                    ]
-                }
-            }
-        }
-    }
-
-@pytest.fixture
-def sample_org_details(sample_org_details_england_only, sample_non_england_org):
-    """Combined fixture with both England and non-England organisations"""
-    return {**sample_org_details_england_only, **sample_non_england_org}
-
-@pytest.fixture
-def sample_icb_details():
-    return {
-        "ICB1": {  # Standard ICB with region relationship
-            "Organisation": {
-                "Name": "NORTH EAST ICB",
-                "Date": [
-                    {"Type": "Operational", "Start": "2022-07-01"},
-                    {"Type": "Legal", "Start": "2022-07-01"}
-                ],
-                "OrgId": {"extension": "ICB1"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "NE1 1AA",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2022-07-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "REG1"}},
-                            "id": "RE2",
-                        }
-                    ]
-                }
-            }
-        },
-        "ICB2": {  # Another ICB with different region
-            "Organisation": {
-                "Name": "LONDON ICB",
-                "Date": [
-                    {"Type": "Operational", "Start": "2022-07-01"},
-                    {"Type": "Legal", "Start": "2022-07-01"}
-                ],
-                "OrgId": {"extension": "ICB2"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "E1 6AN",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2022-07-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "REG2"}},
-                            "id": "RE2",
-                        }
-                    ]
-                }
-            }
-        },
-        "ICB3": {  # ICB with multiple relationships
-            "Organisation": {
-                "Name": "SOUTH WEST ICB",
-                "Date": [
-                    {"Type": "Operational", "Start": "2022-07-01"},
-                    {"Type": "Legal", "Start": "2022-07-01"}
-                ],
-                "OrgId": {"extension": "ICB3"},
-                "Status": "Active",
-                "LastChangeDate": "2023-12-01",
-                "orgRecordClass": "RC1",
-                "GeoLoc": {
-                    "Location": {
-                        "PostCode": "BS1 1AA",
-                        "Country": "ENGLAND",
-                    }
-                },
-                "Rels": {
-                    "Rel": [
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2022-07-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "REG3"}},
-                            "id": "RE2",
-                        },
-                        {
-                            "Date": [{"Type": "Operational", "Start": "2022-07-01"}],
-                            "Status": "Active",
-                            "Target": {"OrgId": {"extension": "OTHER1"}},
-                            "id": "RE6",  # Different relationship type
-                        }
-                    ]
-                }
-            }
-        }
-    }
-
 
 
 class TestFetchOrganisations:
-    @patch('requests.get')
-    def test_fetch_all_trusts(self, mock_get, sample_org_response_ro197, sample_org_response_ro24):
-        """Test fetching trust ODS codes"""
-        mock_get.return_value.raise_for_status = Mock()
-        mock_get.return_value.json.side_effect = [
-            sample_org_response_ro197,  # First call for RO197
-            sample_org_response_ro24    # Second call for RO24
+    @patch("requests.post")
+    def test_fetch_all_trusts_paginates(self, mock_post, sample_fhir_orgs):
+        mock_post.side_effect = [
+            _mock_expansion_response(sample_fhir_orgs[:2], total=4, offset=0),
+            _mock_expansion_response(sample_fhir_orgs[2:4], total=4, offset=2),
         ]
 
-        result = fetch_all_trusts_from_ord()
-        
-        assert sorted(result) == ["ABC1", "DEF2", "GHI3", "JKL4"]
-        assert mock_get.call_count == 2  # One call for each role
-        mock_get.assert_any_call("https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?Roles=RO197&Limit=1000")
-        mock_get.assert_any_call("https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?Roles=RO24&Limit=1000")
+        result = fetch_all_trusts_from_fhir()
 
-    @patch('requests.get')
-    def test_fetch_org_details(self, mock_get, sample_org_details):
-        """Test fetching organisation details"""
-        mock_get.return_value.json.return_value = sample_org_details["ABC1"]
-        result = fetch_org_details(["ABC1"])
-        
-        assert "ABC1" in result
-        assert result["ABC1"]["Organisation"]["Name"] == "SAMPLE HOSPITAL NHS FOUNDATION TRUST"
+        assert [org["code"] for org in result] == ["ABC1", "DEF2", "GHI3", "JKL4"]
+        assert mock_post.call_count == 2
+
+        first_call = mock_post.call_args_list[0]
+        assert first_call.kwargs["headers"]["apikey"]
+        first_params = {
+            p["name"]: p for p in first_call.kwargs["json"]["parameter"]
+        }
+        include = first_params["valueSet"]["resource"]["compose"]["include"][0]
+        assert include["filter"] == [
+            {"property": "role", "op": "in", "value": "RO197,RO24"}
+        ]
+
+        second_params = {
+            p["name"]: p.get("valueInteger")
+            for p in mock_post.call_args_list[1].kwargs["json"]["parameter"]
+            if "valueInteger" in p
+        }
+        assert second_params["offset"] == 2
+
 
 class TestProcessOrgDetails:
-    def test_process_org_details(self, sample_org_details):
-        """Test processing organisation details with comprehensive scenarios"""
-        icbs, successors, predecessors, filtered_org_details = process_org_details(sample_org_details)
-        
-        # Test ICB relationships
-        assert icbs == {
-            "ABC1": "ICB1",
-            "DEF2": "ICB2",
-            "GHI3": "ICB2"
-        }
-        
-        # Test successor relationships
-        assert successors == {
-            "ABC1": [],  # No successors
-            "DEF2": ["GHI3"],  # One successor
-            "GHI3": [],  # No successors
-            "JKL4": ["GHI3"],  # One successor
-            "RYK": ["TAJ"], # added manually
-        }
-        
-        # Test predecessor relationships
-        assert predecessors == {
-            "ABC1": [],  # No predecessors
-            "DEF2": [],  # No predecessors
-            "GHI3": ["DEF2", "JKL4"],  # Two predecessors
-            "JKL4": [],  # No predecessors
-            "TAJ": ["RYK"], # added manually
-        }
-        
-        # Verify XYZ9 (Welsh org) is not included in any mappings
-        assert "XYZ9" not in icbs
-        assert "XYZ9" not in successors
-        assert "XYZ9" not in predecessors
-        assert "XYZ9" not in filtered_org_details
+    def test_filters_to_england_and_extracts_fields(self, sample_fhir_orgs):
+        orgs = process_org_details(sample_fhir_orgs)
 
-class TestGetICBRegions:
-    @patch('pipeline.organisations.import_ord_data.fetch_org_details')
-    def test_get_icb_regions(self, mock_fetch_org_details, sample_icb_details):
-        """Test getting region mappings for ICBs"""
-        mock_fetch_org_details.return_value = sample_icb_details
-        
-        result = get_icb_regions(["ICB1", "ICB2", "ICB3"])
-        
-        # Verify the correct region mappings are extracted
+        assert set(orgs.keys()) == {"ABC1", "DEF2", "GHI3", "JKL4"}
+        assert orgs["ABC1"] == {
+            "name": "SAMPLE HOSPITAL NHS FOUNDATION TRUST",
+            "postcode": "SW1A 1AA",
+            "legal_open_date": "2020-01-01",
+            "legal_closed_date": None,
+            "operational_open_date": "2020-01-01",
+            "operational_closed_date": None,
+            "icb_code": "ICB1",
+            "region_code": "REG1",
+            "predecessors": [],
+            "successors": [],
+        }
+        assert orgs["DEF2"]["legal_closed_date"] == "2022-03-31"
+        assert orgs["DEF2"]["successors"] == ["GHI3"]
+        assert orgs["GHI3"]["predecessors"] == ["DEF2", "JKL4"]
+
+    def test_adds_ryk_taj_succession_override(self):
+        entries = [
+            _make_fhir_entry("RYK", "DUDLEY INTEGRATED HEALTH AND CARE NHS TRUST"),
+            _make_fhir_entry(
+                "TAJ",
+                "BLACK COUNTRY HEALTHCARE NHS FOUNDATION TRUST",
+                predecessors=["RQ4"],
+            ),
+        ]
+
+        orgs = process_org_details(entries)
+
+        assert orgs["RYK"]["successors"] == ["TAJ"]
+        assert orgs["TAJ"]["predecessors"] == ["RQ4", "RYK"]
+
+
+class TestFetchOrgNames:
+    @patch("requests.post")
+    def test_fetch_org_names_formats_icbs_and_regions(self, mock_post):
+        mock_post.return_value = _mock_expansion_response(
+            [
+                {
+                    "code": "QWO",
+                    "display": "NHS WEST YORKSHIRE INTEGRATED CARE BOARD",
+                },
+                {
+                    "code": "Y63",
+                    "display": "NORTH EAST AND YORKSHIRE COMMISSIONING REGION",
+                },
+            ]
+        )
+
+        result = fetch_org_names({"QWO", "Y63"})
+
         assert result == {
-            "ICB1": "REG1",
-            "ICB2": "REG2",
-            "ICB3": "REG3"
+            "QWO": "NHS West Yorkshire",
+            "Y63": "North East And Yorkshire",
         }
-        
-        # Verify fetch_org_details was called correctly
-        mock_fetch_org_details.assert_called_once_with(["ICB1", "ICB2", "ICB3"])
-
-    @patch('pipeline.organisations.import_ord_data.fetch_org_details')
-    def test_get_icb_regions_missing_relationships(self, mock_fetch_org_details):
-        """Test handling ICBs with missing region relationships"""
-        mock_fetch_org_details.return_value = {
-            "ICB4": {  # ICB with no relationships
-                "Organisation": {
-                    "Name": "TEST ICB",
-                    "OrgId": {"extension": "ICB4"},
-                    "Status": "Active"
-                }
-            },
-            "ICB5": {  # ICB with empty relationships
-                "Organisation": {
-                    "Name": "TEST ICB 2",
-                    "OrgId": {"extension": "ICB5"},
-                    "Status": "Active",
-                    "Rels": {}
-                }
-            }
-        }
-        
-        result = get_icb_regions(["ICB4", "ICB5"])
-
-        mock_fetch_org_details.assert_called_once_with(["ICB4", "ICB5"])
-        
-        # Verify ICBs without region relationships are not included
-        assert result == {}
+        mock_post.assert_called_once()
+        payload = mock_post.call_args.kwargs["json"]
+        params = {p["name"]: p for p in payload["parameter"]}
+        concepts = params["valueSet"]["resource"]["compose"]["include"][0]["concept"]
+        assert concepts == [{"code": "QWO"}, {"code": "Y63"}]
 
 
 class TestFormatOrgName:
-    @pytest.mark.parametrize("input_name,expected", [
-        ("MANCHESTER UNIVERSITY NHS FOUNDATION TRUST", "Manchester University NHS Foundation Trust"),
-        ("BRADFORD DISTRICT CARE NHS FOUNDATION TRUST", "Bradford District Care NHS Foundation Trust"),
-        ("KING'S COLLEGE HOSPITAL", "King's College Hospital"),
-        ("ST MARY'S HOSPITAL", "St Mary's Hospital"),
-    ])
+    @pytest.mark.parametrize(
+        "input_name,expected",
+        [
+            (
+                "MANCHESTER UNIVERSITY NHS FOUNDATION TRUST",
+                "Manchester University NHS Foundation Trust",
+            ),
+            (
+                "BRADFORD DISTRICT CARE NHS FOUNDATION TRUST",
+                "Bradford District Care NHS Foundation Trust",
+            ),
+            ("KING'S COLLEGE HOSPITAL", "King's College Hospital"),
+            ("ST MARY'S HOSPITAL", "St Mary's Hospital"),
+            ("NHS WEST YORKSHIRE INTEGRATED CARE BOARD", "NHS West Yorkshire"),
+            ("LONDON COMMISSIONING REGION", "London"),
+        ],
+    )
     def test_format_org_name(self, input_name, expected):
-        """Test organisation name formatting"""
         assert format_org_name(input_name) == expected
+
 
 class TestResolveUltimateSuccessors:
     def test_simple_succession(self):
-        """Test simple succession chain"""
-        successors_dict = {
-            "RW6": ["R0A"],
-            "R0A": []
-        }
+        successors_dict = {"RW6": ["R0A"], "R0A": []}
         result = resolve_ultimate_successors(successors_dict)
         assert result["RW6"] == ["R0A"]
         assert result["R0A"] == []
 
-    def test_multiple_predecessors(self):
-        """Test organisation with multiple predecessors"""
-        successors_dict = {
-            "RM2": ["RW3"],
-            "RW3": ["R0A"],
-            "R0A": []
-        }
+    def test_chained_succession(self):
+        successors_dict = {"RM2": ["RW3"], "RW3": ["R0A"], "R0A": []}
         result = resolve_ultimate_successors(successors_dict)
         assert result["RM2"] == ["R0A"]
         assert result["RW3"] == ["R0A"]
         assert result["R0A"] == []
 
-class TestCreateOrgMappingDF:
-    def test_create_mapping_dataframe(self, sample_org_details_england_only):
-        """Test creation of organisation mapping dataframe"""
-        successors = {
-            "ABC1": [],  # Active trust with no successors
-            "DEF2": ["GHI3"],  # Inactive trust with successor
-            "GHI3": [],  # Active merged trust
-            "JKL4": ["GHI3"]  # Another inactive trust with successor
-        }
-        
-        predecessors = {
-            "ABC1": [],
-            "DEF2": [],
-            "GHI3": ["DEF2", "JKL4"],
-            "JKL4": []
-        }
-        
-        icbs = {
-            "ABC1": "ICB1",
-            "DEF2": "ICB2",
-            "GHI3": "ICB2"
-        }
-        
-        icb_regions = {
-            "ICB1": "REG1",
-            "ICB2": "REG2"
-        }
-        
-        region_names = {
-            "REG1": "North East Region",
-            "REG2": "London Region"
-        }
-        
-        icb_names = {
-            "ICB1": "North East ICB",
-            "ICB2": "London ICB"
-        }
 
-        df = create_org_mapping_df(
-            successors,
-            predecessors,
-            sample_org_details_england_only,
-            icbs,
-            icb_regions,
-            region_names,
-            icb_names
-        )
+class TestImportOrdDataFlow:
+    @patch("pipeline.organisations.import_ord_data.upload_to_bigquery")
+    @patch("requests.post")
+    def test_import_ord_data_end_to_end(
+        self, mock_post, mock_upload, sample_fhir_orgs
+    ):
+        mock_post.side_effect = [
+            _mock_expansion_response(sample_fhir_orgs),
+            _mock_expansion_response(
+                [
+                    {"code": "ICB1", "display": "NHS NORTH EAST INTEGRATED CARE BOARD"},
+                    {"code": "ICB2", "display": "NHS LONDON INTEGRATED CARE BOARD"},
+                    {"code": "REG1", "display": "NORTH EAST COMMISSIONING REGION"},
+                    {"code": "REG2", "display": "LONDON COMMISSIONING REGION"},
+                ]
+            ),
+        ]
 
+        import_ord_data()
+
+        assert mock_post.call_count == 2
+        mock_upload.assert_called_once()
+        df, table_id = mock_upload.call_args[0]
         assert len(df) == 4
-        
-        # Test ABC1 row (active trust)
-        abc1_row = df[df["ods_code"] == "ABC1"].iloc[0]
-        assert abc1_row["ods_name"] == "Sample Hospital NHS Foundation Trust"
-        assert abc1_row["icb_code"] == "ICB1"
-        assert abc1_row["icb"] == "North East ICB"
-        assert abc1_row["region_code"] == "REG1"
-        assert abc1_row["region"] == "North East Region"
-        assert abc1_row["postcode"] == "SW1A 1AA"
-        assert abc1_row["legal_open_date"] == "2020-01-01"
-        assert abc1_row["operational_open_date"] == "2020-01-01"
-        assert abc1_row["predecessors"] == []
-        assert abc1_row["successors"] == []
-        
-        # Test GHI3 row (merged trust)
-        ghi3_row = df[df["ods_code"] == "GHI3"].iloc[0]
-        assert ghi3_row["ods_name"] == "New Merged Trust NHS Foundation Trust"
-        assert ghi3_row["icb_code"] == "ICB2"
-        assert ghi3_row["icb"] == "London ICB"
-        assert ghi3_row["region_code"] == "REG2"
-        assert ghi3_row["region"] == "London Region"
-        assert ghi3_row["postcode"] == "E1 6AN"
-        assert ghi3_row["legal_open_date"] == "2022-04-01"
-        assert ghi3_row["operational_open_date"] == "2022-04-01"
-        assert sorted(ghi3_row["predecessors"]) == ["DEF2", "JKL4"]
-        assert ghi3_row["successors"] == []
+        assert table_id.endswith(".ods")
+
+        abc1 = df[df["ods_code"] == "ABC1"].iloc[0]
+        assert abc1["ods_name"] == "Sample Hospital NHS Foundation Trust"
+        assert abc1["icb_code"] == "ICB1"
+        assert abc1["icb"] == "NHS North East"
+        assert abc1["region_code"] == "REG1"
+        assert abc1["region"] == "North East"
+        assert abc1["postcode"] == "SW1A 1AA"
+        assert abc1["legal_open_date"] == "2020-01-01"
+        assert abc1["operational_open_date"] == "2020-01-01"
+        assert pd.isna(abc1["legal_closed_date"])
+        assert abc1["predecessors"] == []
+        assert abc1["successors"] == []
+
+        ghi3 = df[df["ods_code"] == "GHI3"].iloc[0]
+        assert ghi3["ods_name"] == "New Merged Trust NHS Foundation Trust"
+        assert sorted(ghi3["predecessors"]) == ["DEF2", "JKL4"]
+        assert ghi3["successors"] == []
+
+        jkl4 = df[df["ods_code"] == "JKL4"].iloc[0]
+        assert pd.isna(jkl4["icb_code"])
+        assert pd.isna(jkl4["icb"])
+        assert pd.isna(jkl4["region_code"])
+        assert pd.isna(jkl4["region"])
+        assert jkl4["ultimate_successors"] == ["GHI3"]

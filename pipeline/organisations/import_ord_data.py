@@ -1,144 +1,207 @@
 import requests
 import pandas as pd
-import time
 from google.cloud import bigquery
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional, Set
 from prefect import task, flow, get_run_logger
+from prefect.blocks.system import Secret
 
 from pipeline.setup.config import PROJECT_ID, DATASET_ID, ORGANISATION_TABLE_ID
 from pipeline.utils.utils import get_bigquery_client
 from pipeline.setup.bq_tables import ORGANISATION_TABLE_SPEC
 
+FHIR_BASE_URL = (
+    "https://api.service.nhs.uk/organisation-data-terminology-api/fhir"
+)
+ODS_ORG_SYSTEM = "https://fhir.nhs.uk/Id/ods-organization-code"
+FHIR_PROPERTY_EXTENSION_URL = (
+    "http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion.contains.property"
+)
+TRUST_ROLES = ["RO197", "RO24"]
+TRUST_PROPERTIES = [
+    "country",
+    "postcode",
+    "legStartDate",
+    "legEndDate",
+    "opStartDate",
+    "opEndDate",
+    "successor",
+    "predecessor",
+    "ICB",
+    "NHSER",
+]
 
-@task()
-def fetch_all_trusts_from_ord() -> List[str]:
-    """Fetch all organisation ODS codes for given roles."""
+
+def extract_expansion_properties(entry: Dict[str, Any]) -> Dict[str, List[Any]]:
+    """Extract property code -> list of values from a FHIR ValueSet expansion entry."""
+    properties: Dict[str, List[Any]] = {}
+    for ext in entry.get("extension", []):
+        if ext.get("url") != FHIR_PROPERTY_EXTENSION_URL:
+            continue
+        sub_exts = {sub["url"]: sub for sub in ext["extension"]}
+        prop_code = sub_exts["code"]["valueCode"]
+        value_ext = sub_exts["value"]
+        if "valueCoding" in value_ext:
+            value = value_ext["valueCoding"]["code"]
+        else:
+            value = next(
+                val for key, val in value_ext.items() if key.startswith("value")
+            )
+        properties.setdefault(prop_code, []).append(value)
+    return properties
+
+
+def _expand_valueset(
+    include: Dict[str, Any],
+    properties: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Expand a FHIR ValueSet using POST /ValueSet/$expand with pagination."""
     logger = get_run_logger()
-    roles = ["RO197", "RO24"]
-    urls = [
-        f"https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?Roles={role}&Limit=1000"
-        for role in roles
-    ]
-    all_orgs = []
-    for url in urls:
+    url = f"{FHIR_BASE_URL}/ValueSet/$expand"
+    headers = {
+        "Content-Type": "application/fhir+json",
+        "Accept": "application/fhir+json",
+        "apikey": Secret.load("ods-fhir-api-key").get(),
+    }
+    all_entries: List[Dict[str, Any]] = []
+    offset = 0
+
+    while True:
+        parameters: List[Dict[str, Any]] = [
+            {
+                "name": "valueSet",
+                "resource": {
+                    "resourceType": "ValueSet",
+                    "compose": {
+                        "inactive": True,
+                        "include": [include],
+                    },
+                },
+            },
+            {"name": "activeOnly", "valueBoolean": False},
+            {"name": "count", "valueInteger": 1000},
+            {"name": "offset", "valueInteger": offset},
+        ]
+        for prop in properties or []:
+            parameters.append({"name": "property", "valueString": prop})
+
+        payload = {
+            "resourceType": "Parameters",
+            "parameter": parameters,
+        }
+
         try:
-            response = requests.get(url)
+            response = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=60,
+            )
             response.raise_for_status()
-            data = response.json()["Organisations"]
-            all_orgs.extend([org["OrgId"] for org in data])
+            data = response.json()
         except requests.RequestException as e:
-            logger.error(f"Failed to fetch organisations: {str(e)}")
-            raise e
-    return all_orgs
+            logger.error(f"Failed to expand FHIR ValueSet at {url}: {str(e)}")
+            raise
 
+        expansion = data.get("expansion", {})
+        contains = expansion.get("contains", [])
+        total = expansion.get("total", 0)
 
-@task()
-def fetch_org_details(orgs: List[str]) -> Dict[str, Any]:
-    """
-    Get details for a list of organisations.
+        all_entries.extend(contains)
+        offset += len(contains)
 
-    Args:
-        orgs (List[str]): The ODS codes of the organisations to get details for.
+        if not contains or offset >= total:
+            break
 
-    Returns:
-        Dict[str, Any]: A dictionary with the ODS codes as keys and the details as values.
-    """
-    logger = get_run_logger()
-    all_orgs_details = {}
-    total = len(orgs)
-    logger.info(f"Fetching details for {total} organisations")
-
-    for i, org in enumerate(orgs, 1):
-        url = f"https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/{org}"
-        try:
-            response = requests.get(url)
-            response.raise_for_status()
-            all_orgs_details[org] = response.json()
-            if i % 50 == 0 or i == total:
-                logger.info(
-                    f"Progress: {i}/{total} organisations processed ({(i/total)*100:.1f}%)"
-                )
-        except requests.RequestException as e:
-            logger.error(f"Failed to fetch organisation details for {org}: {str(e)}")
-            raise e
-        time.sleep(0.2)
-    return all_orgs_details
+    return all_entries
 
 
 @task
-def process_org_details(all_orgs_details: Dict[str, Any]) -> tuple:
-    """Process organisation details and return successors and ICBs."""
-
+def fetch_all_trusts_from_fhir() -> List[Dict[str, Any]]:
+    """Fetch all NHS Trust records and properties for roles RO197 and RO24 from the ODS FHIR API."""
     logger = get_run_logger()
-    filtered_org_details = {
-        org: data
-        for org, data in all_orgs_details.items()
-        if data["Organisation"]["GeoLoc"]["Location"]["Country"] == "ENGLAND"
+    include = {
+        "system": ODS_ORG_SYSTEM,
+        "filter": [
+            {
+                "property": "role",
+                "op": "in",
+                "value": ",".join(TRUST_ROLES),
+            }
+        ],
     }
+    entries = _expand_valueset(include=include, properties=TRUST_PROPERTIES)
+    logger.info(
+        f"Fetched {len(entries)} organisations from ODS FHIR API for roles {TRUST_ROLES}"
+    )
+    return entries
 
-    predecessors = {}
-    successors = {}
-    icbs = {}
 
-    for current_code, org_data in filtered_org_details.items():
-        org = org_data["Organisation"]
-        predecessors[current_code] = [
-            succ["Target"]["OrgId"]["extension"]
-            for succ in org.get("Succs", {}).get("Succ", [])
-            if succ["Type"] == "Predecessor"
-        ]
-        successors[current_code] = [
-            succ["Target"]["OrgId"]["extension"]
-            for succ in org.get("Succs", {}).get("Succ", [])
-            if succ["Type"] == "Successor"
-        ]
+@task
+def process_org_details(all_orgs: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Filter for England organisations and extract dates, geography, and succession links."""
+    logger = get_run_logger()
 
-        if "Rels" in org:
-            for rel in org["Rels"]["Rel"]:
-                if rel["id"] == "RE5":
-                    icbs[current_code] = rel["Target"]["OrgId"]["extension"]
+    orgs: Dict[str, Dict[str, Any]] = {}
+    for entry in all_orgs:
+        props = extract_expansion_properties(entry)
+        if props.get("country", [None])[0] != "ENGLAND":
+            continue
 
-    # Successor relationship not present in ORD API relationship info.
+        orgs[entry["code"]] = {
+            "name": entry.get("display", ""),
+            "postcode": props.get("postcode", [None])[0],
+            "legal_open_date": props.get("legStartDate", [None])[0],
+            "legal_closed_date": props.get("legEndDate", [None])[0],
+            "operational_open_date": props.get("opStartDate", [None])[0],
+            "operational_closed_date": props.get("opEndDate", [None])[0],
+            "icb_code": props.get("ICB", [None])[0],
+            "region_code": props.get("NHSER", [None])[0],
+            "predecessors": list(dict.fromkeys(props.get("predecessor", []))),
+            "successors": list(dict.fromkeys(props.get("successor", []))),
+        }
+
+    # Successor relationship not present in ODS FHIR API relationship info.
     # RYK (Dudley Integrated Health and Care NHS Trust) was dissolved Oct 2024;
     # staff, property, services and liabilities transferred to TAJ (Black Country
     # Healthcare NHS Foundation Trust).
     # Ref: https://www.england.nhs.uk/publication/dudley-and-walsall-mental-health-partnership-nhs-trust/
-    successors["RYK"] = list(dict.fromkeys(successors.get("RYK", []) + ["TAJ"]))
-    predecessors["TAJ"] = list(dict.fromkeys(predecessors.get("TAJ", []) + ["RYK"]))
+    if "RYK" in orgs:
+        orgs["RYK"]["successors"] = list(
+            dict.fromkeys(orgs["RYK"]["successors"] + ["TAJ"])
+        )
+    if "TAJ" in orgs:
+        orgs["TAJ"]["predecessors"] = list(
+            dict.fromkeys(orgs["TAJ"]["predecessors"] + ["RYK"])
+        )
 
-    logger.info(f"Found {len(icbs)} ICBs")
+    icb_count = sum(1 for org in orgs.values() if org["icb_code"])
+    region_count = sum(1 for org in orgs.values() if org["region_code"])
+    logger.info(
+        f"Processed {len(orgs)} England organisations "
+        f"({icb_count} with ICBs, {region_count} with regions)"
+    )
 
-    return icbs, successors, predecessors, filtered_org_details
+    return orgs
 
 
-@task()
-def get_icb_regions(icbs: List[str]) -> Dict[str, str]:
-    """Get regions for ICBs."""
+@task
+def fetch_org_names(org_codes: Set[str]) -> Dict[str, str]:
+    """Fetch formatted organisation names for a set of ODS codes from the ODS FHIR API."""
     logger = get_run_logger()
-    icb_regions = {}
-    icb_details = fetch_org_details(icbs)
+    if not org_codes:
+        return {}
 
-    for icb, details in icb_details.items():
-        rels = details.get("Organisation", {}).get("Rels", {}).get("Rel", [])
-        for rel in rels:
-            if rel["id"] == "RE2":
-                region = rel["Target"]["OrgId"]["extension"]
-                icb_regions[icb] = region
-    logger.info(f"Found {len(icb_regions)} ICB regions")
-    return icb_regions
+    include = {
+        "system": ODS_ORG_SYSTEM,
+        "concept": [{"code": code} for code in sorted(org_codes)],
+    }
+    entries = _expand_valueset(include=include)
+    org_names = {
+        entry["code"]: format_org_name(entry["display"])
+        for entry in entries
+        if entry.get("display")
+    }
 
-
-@task()
-def get_org_names(org_codes: set) -> Dict[str, str]:
-    """Get names for organisations."""
-    logger = get_run_logger()
-    org_names = {}
-    org_details = fetch_org_details(list(org_codes))
-
-    for org_code, details in org_details.items():
-        org_name = details.get("Organisation", {}).get("Name", "")
-        if org_name:
-            org_names[org_code] = format_org_name(org_name)
     logger.info(f"Found {len(org_names)} organisation names")
     return org_names
 
@@ -168,11 +231,15 @@ def upload_to_bigquery(df: pd.DataFrame, full_table_id: str) -> None:
     logger = get_run_logger()
     client = get_bigquery_client()
 
-    date_columns = ['legal_closed_date', 'operational_closed_date', 'legal_open_date', 'operational_open_date']
+    date_columns = [
+        "legal_closed_date",
+        "operational_closed_date",
+        "legal_open_date",
+        "operational_open_date",
+    ]
     for col in date_columns:
-        if col in df.columns:
-            df[col] = pd.to_datetime(df[col], errors='coerce')
-    
+        df[col] = pd.to_datetime(df[col], errors="coerce")
+
     job_config = bigquery.LoadJobConfig(
         schema=ORGANISATION_TABLE_SPEC.schema,
         write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
@@ -185,16 +252,12 @@ def upload_to_bigquery(df: pd.DataFrame, full_table_id: str) -> None:
 
 @task
 def create_org_mapping_df(
-    successors: Dict[str, List[str]],
-    predecessors: Dict[str, List[str]],
-    orgs_details: Dict[str, Any],
-    icbs: Dict[str, str],
-    icb_regions: Dict[str, str],
-    region_names: Dict[str, str],
-    icb_names: Dict[str, str],
+    orgs: Dict[str, Dict[str, Any]],
+    org_names: Dict[str, str],
 ) -> pd.DataFrame:
     logger = get_run_logger()
 
+    successors = {code: details["successors"] for code, details in orgs.items()}
     ultimate_successors = resolve_ultimate_successors(successors)
 
     columns = [
@@ -213,47 +276,25 @@ def create_org_mapping_df(
         "icb_code",
         "icb",
     ]
-    rows = []
-
-    for org, org_details in orgs_details.items():
-        icb = icbs.get(org, None)
-        icb_name = icb_names.get(icb, None)
-        region = icb_regions.get(icb, None)
-        region_name = region_names.get(region, None)
-
-        org_dates = org_details.get("Organisation", {}).get("Date", [])
-        dates_dict = {}
-        for date_entry in org_dates:
-            date_type = date_entry.get("Type")
-            if date_type:
-                dates_dict[date_type] = {
-                    "Start": date_entry.get("Start"),
-                    "End": date_entry.get("End"),
-                }
-
-        org_details_dict = {
-            "ods_code": org,
-            "ods_name": format_org_name(
-                org_details.get("Organisation", {}).get("Name", "")
-            ),
-            "successors": successors.get(org, None),
-            "predecessors": predecessors.get(org, None),
-            "ultimate_successors": ultimate_successors.get(org, None),
-            "legal_closed_date": dates_dict.get("Legal", {}).get("End"),
-            "operational_closed_date": dates_dict.get("Operational", {}).get("End"),
-            "legal_open_date": dates_dict.get("Legal", {}).get("Start"),
-            "operational_open_date": dates_dict.get("Operational", {}).get("Start"),
-            "postcode": org_details.get("Organisation", {})
-            .get("GeoLoc", {})
-            .get("Location", {})
-            .get("PostCode", None),
-            "region_code": region,
-            "region": region_name,
-            "icb_code": icb,
-            "icb": icb_name,
+    rows = [
+        {
+            "ods_code": code,
+            "ods_name": format_org_name(details["name"]),
+            "successors": details["successors"],
+            "predecessors": details["predecessors"],
+            "ultimate_successors": ultimate_successors[code],
+            "legal_closed_date": details["legal_closed_date"],
+            "operational_closed_date": details["operational_closed_date"],
+            "legal_open_date": details["legal_open_date"],
+            "operational_open_date": details["operational_open_date"],
+            "postcode": details["postcode"],
+            "region_code": details["region_code"],
+            "region": org_names.get(details["region_code"]),
+            "icb_code": details["icb_code"],
+            "icb": org_names.get(details["icb_code"]),
         }
-
-        rows.append(org_details_dict)
+        for code, details in orgs.items()
+    ]
 
     org_mapping_df = pd.DataFrame(rows, columns=columns)
     logger.info(f"Created {len(org_mapping_df)} organisation mapping records")
@@ -273,13 +314,11 @@ def resolve_ultimate_successors(successors_dict):
     ultimate_successors = {}
 
     for org_code in successors_dict:
-
         visited = set()
         current_successors = successors_dict.get(org_code, [])
         final_successors = []
 
         for successor in current_successors:
-
             if successor not in successors_dict or not successors_dict[successor]:
                 final_successors.append(successor)
                 continue
@@ -287,7 +326,6 @@ def resolve_ultimate_successors(successors_dict):
             current = successor
             chain = [current]
             while current in successors_dict and successors_dict[current]:
-
                 if current in visited:
                     break
                 visited.add(current)
@@ -300,8 +338,7 @@ def resolve_ultimate_successors(successors_dict):
                 chain.append(next_successor)
                 current = next_successor
 
-            if chain:
-                final_successors.append(chain[-1])
+            final_successors.append(chain[-1])
 
         ultimate_successors[org_code] = final_successors
 
@@ -310,32 +347,22 @@ def resolve_ultimate_successors(successors_dict):
 
 @flow(name="Import NHS Organisations")
 def import_ord_data():
-    """Main flow to import NHS organisation data."""
+    """Main flow to import NHS organisation data from the ODS FHIR API."""
     table_id = f"{PROJECT_ID}.{DATASET_ID}.{ORGANISATION_TABLE_ID}"
 
-    all_orgs = fetch_all_trusts_from_ord()
-    all_orgs_details = fetch_org_details(all_orgs)
-    icbs, successors, predecessors, filtered_org_details = process_org_details(all_orgs_details)
+    all_orgs = fetch_all_trusts_from_fhir()
+    orgs = process_org_details(all_orgs)
 
-    icbs_list = list(set(icbs.values()))
-    icb_regions = get_icb_regions(icbs_list)
+    parent_codes = {
+        code
+        for org in orgs.values()
+        for code in (org["region_code"], org["icb_code"])
+        if code
+    }
+    org_names = fetch_org_names(parent_codes)
 
-    unique_regions = set(icb_regions.values())
-    region_names = get_org_names(unique_regions)
-    icb_names = get_org_names(set(icbs_list))
-
-    organisation_df = create_org_mapping_df(
-        successors,
-        predecessors,
-        filtered_org_details,
-        icbs,
-        icb_regions,
-        region_names,
-        icb_names,
-    )
-
-    upload_result = upload_to_bigquery(organisation_df, table_id)
-
+    organisation_df = create_org_mapping_df(orgs, org_names)
+    upload_to_bigquery(organisation_df, table_id)
 
 
 if __name__ == "__main__":
