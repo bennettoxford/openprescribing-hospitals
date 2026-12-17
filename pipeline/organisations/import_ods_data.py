@@ -346,7 +346,7 @@ def resolve_ultimate_successors(successors_dict):
 
 
 @flow(name="Import NHS Organisations")
-def import_ord_data():
+def import_ods_data():
     """Main flow to import NHS organisation data from the ODS FHIR API."""
     table_id = f"{PROJECT_ID}.{DATASET_ID}.{ORGANISATION_TABLE_ID}"
 
@@ -366,4 +366,4 @@ def import_ord_data():
 
 
 if __name__ == "__main__":
-    import_ord_data()
+    import_ods_data()

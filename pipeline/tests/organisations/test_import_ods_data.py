@@ -2,14 +2,14 @@ import pandas as pd
 import pytest
 from unittest.mock import Mock, patch
 
-from pipeline.organisations.import_ord_data import (
+from pipeline.organisations.import_ods_data import (
     FHIR_PROPERTY_EXTENSION_URL,
     ODS_ORG_SYSTEM,
     extract_expansion_properties,
     fetch_all_trusts_from_fhir,
     fetch_org_names,
     format_org_name,
-    import_ord_data,
+    import_ods_data,
     process_org_details,
     resolve_ultimate_successors,
 )
@@ -329,10 +329,10 @@ class TestResolveUltimateSuccessors:
         assert result["R0A"] == []
 
 
-class TestImportOrdDataFlow:
-    @patch("pipeline.organisations.import_ord_data.upload_to_bigquery")
+class TestImportOdsDataFlow:
+    @patch("pipeline.organisations.import_ods_data.upload_to_bigquery")
     @patch("requests.post")
-    def test_import_ord_data_end_to_end(
+    def test_import_ods_data_end_to_end(
         self, mock_post, mock_upload, sample_fhir_orgs
     ):
         mock_post.side_effect = [
@@ -347,7 +347,7 @@ class TestImportOrdDataFlow:
             ),
         ]
 
-        import_ord_data()
+        import_ods_data()
 
         assert mock_post.call_count == 2
         mock_upload.assert_called_once()
