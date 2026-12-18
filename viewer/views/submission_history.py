@@ -9,6 +9,30 @@ from django.utils.safestring import mark_safe
 from datetime import datetime
 from collections import defaultdict
 
+ORGANISATION_NOTES = {
+    "RM3": {
+        "text": (
+            "Pennine Acute Hospitals NHS Trust (RW6) split between Northern Care Alliance "
+            "NHS Foundation Trust (RM3) and Manchester University NHS Foundation Trust (R0A) "
+            "in 2021. Because SCMD is reported at trust level, we are unable to disaggregate "
+            "usage across these trusts. We therefore map all data for Pennine Acute (RW6) to "
+            "a single successor, Northern Care Alliance (RM3)."
+        ),
+        "faq_anchor": "how-are-nhs-trust-mergers-and-splits-handled",
+    },
+    "R0A": {
+        "text": (
+            "North Manchester General Hospital transferred from Pennine Acute Hospitals NHS "
+            "Trust (RW6) to this trust in April 2021, with the remaining Pennine Acute sites "
+            "transferring to Northern Care Alliance NHS Foundation Trust (RM3). Because SCMD "
+            "is reported at trust level, we are unable to disaggregate usage across these "
+            "trusts. We therefore map all data for Pennine Acute (RW6) to a single successor, "
+            "Northern Care Alliance (RM3)."
+        ),
+        "faq_anchor": "how-are-nhs-trust-mergers-and-splits-handled",
+    },
+}
+
 
 class SubmissionHistoryView(MaintenanceModeMixin, TemplateView):
     template_name = 'submission_history.html'
@@ -85,12 +109,15 @@ class SubmissionHistoryView(MaintenanceModeMixin, TemplateView):
         processed_orgs = set()
 
         def build_org_hierarchy(org_name):
+            ods_code = org_data[org_name]['ods_code']
             org_entry = {
                 'name': org_name,
-                'ods_code': org_data[org_name]['ods_code'],
+                'ods_code': ods_code,
                 'data': org_data[org_name]['submissions'],
                 'predecessors': []
             }
+            if ods_code in ORGANISATION_NOTES:
+                org_entry['note'] = ORGANISATION_NOTES[ods_code]
             processed_orgs.add(org_name)
 
             # Sort predecessors to ensure consistent ordering
