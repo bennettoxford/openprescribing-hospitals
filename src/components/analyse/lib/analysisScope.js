@@ -401,6 +401,7 @@ export function getTableExplainerText(mode, options = {}) {
         latestMonth = '',
         latestYear = '',
         dateRange = '',
+        customDateRange = '',
         scope = ANALYSIS_SCOPE.ALL,
         inScopeTrustCount = null,
         scopeFilterDescription = ''
@@ -442,6 +443,13 @@ export function getTableExplainerText(mode, options = {}) {
                 return 'for the current financial year to date';
             case 'last_12_months':
                 return 'for the last 12 months';
+            case 'custom':
+                if (customDateRange) {
+                    return customDateRange.includes(' - ')
+                        ? `across the period ${customDateRange}`
+                        : `for ${customDateRange}`;
+                }
+                return 'for the selected custom period';
             default:
                 return 'across the entire period';
         }
