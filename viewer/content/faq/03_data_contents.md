@@ -103,6 +103,19 @@ There are multiple reasons your hospital may not be present in the data presente
 * **Data is reported at the level of individual NHS Trusts**. NHS Trusts can be made up of multiple sites. If you can't find your hospital, try searching for it by its NHS Trust name.
 * **NHS Trusts sometimes undergo organisational change, such as mergers or acquisitions**. The hospital you are looking for could be included in the dataset under a different name to what you might expect. Data for NHS Trusts which are now part of another NHS Trust is aggregated into the successor organisation. You can find all NHS Trusts historically included in the SCMD, with an indication of their current NHS Trust on the [Submission History page](https://hospitals.openprescribing.net/submission-history/).
 
+### How are NHS Trust mergers and splits handled?
+
+When an NHS Trust closes and is succeeded by another NHS Trust, its historical Secondary Care Medicines Data (SCMD) and hospital admissions data are aggregated into its successor organisation so that trends can be viewed continuously over time. You can inspect individual predecessor submissions on the [Submission History page](/submission-history/).
+
+In almost all cases, a closed trust has a single successor. There is currently one exception within the SCMD period: **Pennine Acute Hospitals NHS Trust (`RW6`)**, which split across two trusts in 2021:
+
+* **North Manchester General Hospital** moved under an interim management agreement with **Manchester University NHS Foundation Trust (`R0A`)** in April 2020 and formally transferred to `R0A` on 1 April 2021.
+* **The Royal Oldham Hospital**, **Fairfield General Hospital**, and **Rochdale Infirmary** transferred to **Northern Care Alliance NHS Foundation Trust (`RM3`)** when Pennine Acute was formally dissolved on 1 October 2021.
+
+Because SCMD is reported at NHS Trust level rather than individual hospital site level, it is not possible to separate North Manchester General Hospital's historical usage from the other Pennine Acute sites. As three of the four hospital sites transferred to Northern Care Alliance, all historical data submitted under `RW6` is mapped to **Northern Care Alliance NHS Foundation Trust (`RM3`)**.
+
+As a result, some historical medicines usage from North Manchester General Hospital prior to its transfer is attributed to Northern Care Alliance (`RM3`) rather than Manchester University NHS Foundation Trust (`R0A`). All three trusts sit within Greater Manchester ICB and the North West region, so ICB, regional, and national totals are unaffected.
+
 
 ### Why are there negative values for some products?
 
