@@ -417,8 +417,14 @@ export class ChartDataProcessor {
 }
 
 
-export function shouldIncludeDate(date, period, latestDate) {
+export function shouldIncludeDate(date, period, latestDate, customRange = null) {
     if (period === 'all') return true;
+
+    if (period === 'custom') {
+        if (!customRange?.start || !customRange?.end || !date) return false;
+        const ym = String(date).slice(0, 7);
+        return ym >= customRange.start.slice(0, 7) && ym <= customRange.end.slice(0, 7);
+    }
 
     const dataDate = new Date(date);
     const dataDateStr = dataDate.toISOString().split('T')[0];
@@ -468,7 +474,7 @@ function getDefaultUnitsForZeroTotals(data) {
     return arr.length ? arr.map(unit => ({ unit, quantity: 0 })) : null;
 }
 
-export function processTableDataByMode(data, mode, period, aggregatedData, latestDate, selectedOrganisations = [], allOrganisations = [], months = [], regionsHierarchy = [], scope = ANALYSIS_SCOPE.ALL) {
+export function processTableDataByMode(data, mode, period, aggregatedData, latestDate, selectedOrganisations = [], allOrganisations = [], months = [], regionsHierarchy = [], scope = ANALYSIS_SCOPE.ALL, customRange = null) {
     if (!data?.length && !aggregatedData) return [];
 
     const defaultUnits = getDefaultUnitsForZeroTotals(data);
@@ -477,17 +483,17 @@ export function processTableDataByMode(data, mode, period, aggregatedData, lates
         : null;
 
     if (['region', 'icb', 'national'].includes(mode) && aggregatedData) {
-        return processAggregatedMode(aggregatedData, mode, period, latestDate, selectedProductCodes, regionsHierarchy, defaultUnits);
+        return processAggregatedMode(aggregatedData, mode, period, latestDate, selectedProductCodes, regionsHierarchy, defaultUnits, customRange);
     }
 
     if (mode === 'trust') {
-        return processOrganisationModeWithAggregation(data, period, latestDate, selectedOrganisations, allOrganisations, months, defaultUnits, scope);
+        return processOrganisationModeWithAggregation(data, period, latestDate, selectedOrganisations, allOrganisations, months, defaultUnits, scope, customRange);
     }
 
-    return processRawDataMode(data, mode, period, latestDate, selectedOrganisations, months);
+    return processRawDataMode(data, mode, period, latestDate, selectedOrganisations, months, customRange);
 }
 
-function processOrganisationModeWithAggregation(data, period, latestDate, selectedOrganisations, allOrganisations, months = [], defaultUnits = null, scope = ANALYSIS_SCOPE.ALL) {
+function processOrganisationModeWithAggregation(data, period, latestDate, selectedOrganisations, allOrganisations, months = [], defaultUnits = null, scope = ANALYSIS_SCOPE.ALL, customRange = null) {
 
     const filteredData = data || [];
 
@@ -511,7 +517,7 @@ function processOrganisationModeWithAggregation(data, period, latestDate, select
 
         if (targetGroup[orgName] !== undefined) {
             item.data?.forEach((value, i) => {
-                if (i >= months.length || !shouldIncludeDate(months[i], period, latestDate)) return;
+                if (i >= months.length || !shouldIncludeDate(months[i], period, latestDate, customRange)) return;
                 const parsedQuantity = parseFloat(value) || 0;
                 const normalisedUnit = normaliseDDDUnit(item.unit || '');
 
@@ -625,7 +631,7 @@ function processOrganisationModeWithAggregation(data, period, latestDate, select
     return results;
 }
 
-function processAggregatedMode(aggregatedData, mode, period, latestDate, selectedProductCodes = null, regionsHierarchy = [], defaultUnits = null) {
+function processAggregatedMode(aggregatedData, mode, period, latestDate, selectedProductCodes = null, regionsHierarchy = [], defaultUnits = null, customRange = null) {
     const categoryMap = {
         'region': 'regions',
         'icb': 'icbs',
@@ -650,7 +656,7 @@ function processAggregatedMode(aggregatedData, mode, period, latestDate, selecte
             const normalisedUnit = normaliseDDDUnit(unit);
 
             Object.entries(product.data).forEach(([date, quantity]) => {
-                if (!shouldIncludeDate(date, period, latestDate)) return;
+                if (!shouldIncludeDate(date, period, latestDate, customRange)) return;
 
                 const parsedQuantity = parseFloat(quantity) || 0;
                 totals.total += parsedQuantity;
@@ -691,7 +697,7 @@ function processAggregatedMode(aggregatedData, mode, period, latestDate, selecte
     return Array.from(resultsMap.values()).sort((a, b) => b.total - a.total);
 }
 
-function processRawDataMode(data, mode, period, latestDate, selectedOrganisations = [], months = []) {
+function processRawDataMode(data, mode, period, latestDate, selectedOrganisations = [], months = [], customRange = null) {
     if (!data?.length) return [];
 
     const dataToProcess = selectedOrganisations.length > 0 
@@ -706,9 +712,9 @@ function processRawDataMode(data, mode, period, latestDate, selectedOrganisation
         const groupKey = getGroupKey(item, mode);
         
         if (Array.isArray(groupKey)) {
-            groupKey.forEach(key => processItemForGroup(groupedData, key, item, months, period, latestDate, singleUnitPerGroup));
+            groupKey.forEach(key => processItemForGroup(groupedData, key, item, months, period, latestDate, singleUnitPerGroup, customRange));
         } else {
-            processItemForGroup(groupedData, groupKey, item, months, period, latestDate, singleUnitPerGroup);
+            processItemForGroup(groupedData, groupKey, item, months, period, latestDate, singleUnitPerGroup, customRange);
         }
     });
 
@@ -741,7 +747,7 @@ function getGroupKey(item, mode) {
     }
 }
 
-function processItemForGroup(groupedData, groupKey, item, months = [], period, latestDate, singleUnitPerGroup = false) {
+function processItemForGroup(groupedData, groupKey, item, months = [], period, latestDate, singleUnitPerGroup = false, customRange = null) {
     if (!groupedData[groupKey]) {
         groupedData[groupKey] = singleUnitPerGroup
             ? { total: 0, unit: '' }
@@ -750,7 +756,7 @@ function processItemForGroup(groupedData, groupKey, item, months = [], period, l
 
     const g = groupedData[groupKey];
     item.data?.forEach((value, i) => {
-        if (i >= months.length || !shouldIncludeDate(months[i], period, latestDate)) return;
+        if (i >= months.length || !shouldIncludeDate(months[i], period, latestDate, customRange)) return;
         const parsedQuantity = parseFloat(value) || 0;
         g.total += parsedQuantity;
 

@@ -353,3 +353,59 @@ export function exportMeasureDataToCSV({ percentilesData, ...options }) {
 
     downloadCompressedCSV(csvContent, percentilesCsvContent, `measure_${timestamp}`);
 }
+
+export function convertTotalsTableToCSV(
+    groupedData,
+    { mode, modeLabel, quantityType, quantityColumnHeader = 'Quantity', periodLabel = '' } = {}
+) {
+    if (!groupedData?.length) return '';
+
+    const headers = [
+        ...(mode !== 'national' ? [modeLabel || mode] : []),
+        ...(mode !== 'unit' ? ['Unit'] : []),
+        quantityColumnHeader,
+        'Period',
+    ];
+    const rows = [headers.map(escapeCSV).join(',')];
+
+    const pushRow = (key, unit, quantity) => {
+        rows.push(
+            [
+                ...(mode !== 'national' ? [escapeCSV(key)] : []),
+                ...(mode !== 'unit' ? [escapeCSV(unit)] : []),
+                quantity ?? 0,
+                escapeCSV(periodLabel),
+            ].join(',')
+        );
+    };
+
+    for (const group of groupedData) {
+        const nonZeroUnits = group.units?.filter((u) => (u.quantity || 0) > 0) ?? [];
+        if (quantityType === 'DDD') {
+            pushRow(group.key, group.units?.[0]?.unit || 'DDD', group.total);
+        } else if (nonZeroUnits.length <= 1) {
+            const displayUnit = (nonZeroUnits[0] ?? group.units?.[0])?.unit || '-';
+            pushRow(group.key, displayUnit, nonZeroUnits[0]?.quantity ?? group.total);
+        } else {
+            pushRow(group.key, 'All units', group.total);
+            for (const u of nonZeroUnits) {
+                pushRow(group.key, u.unit, u.quantity);
+            }
+        }
+    }
+
+    return rows.join('\n');
+}
+
+export function downloadCSV(csvContent, filename) {
+    if (!csvContent) return;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}

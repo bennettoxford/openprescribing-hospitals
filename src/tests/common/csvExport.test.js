@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import {
     convertMeasureDataToCSV,
     convertPercentilesToCSV,
+    convertTotalsTableToCSV,
     exportMeasureDataToCSV,
 } from '../../utils/csvExport.js';
 
@@ -224,5 +225,72 @@ describe('exportMeasureDataToCSV', () => {
         expect(addedFiles['measure_2026-01-01_data.csv']).toContain('Numerator,Denominator,Value');
         expect(addedFiles['measure_2026-01-01_data.csv']).not.toContain('Percentile');
         expect(addedFiles['measure_2026-01-01_percentiles.csv']).toContain('50th Percentile');
+    });
+});
+
+describe('convertTotalsTableToCSV', () => {
+    it('includes subtotal rows, multi-unit breakdowns, and Period column', () => {
+        const csv = convertTotalsTableToCSV(
+            [
+                {
+                    key: 'Selected trusts (1)',
+                    total: 150,
+                    units: [
+                        { unit: 'tablet', quantity: 100 },
+                        { unit: 'capsule', quantity: 50 },
+                    ],
+                    isSubtotal: true,
+                },
+                {
+                    key: 'Trust, Alpha',
+                    total: 150,
+                    units: [
+                        { unit: 'tablet', quantity: 100 },
+                        { unit: 'capsule', quantity: 50 },
+                    ],
+                },
+            ],
+            {
+                mode: 'trust',
+                modeLabel: 'NHS Trust',
+                quantityType: 'SCMD Quantity',
+                quantityColumnHeader: 'Quantity',
+                periodLabel: 'Sept 2024 - Feb 2025',
+            }
+        );
+
+        expect(csv.split('\n')).toEqual([
+            '"NHS Trust","Unit","Quantity","Period"',
+            '"Selected trusts (1)","All units",150,"Sept 2024 - Feb 2025"',
+            '"Selected trusts (1)","tablet",100,"Sept 2024 - Feb 2025"',
+            '"Selected trusts (1)","capsule",50,"Sept 2024 - Feb 2025"',
+            '"Trust, Alpha","All units",150,"Sept 2024 - Feb 2025"',
+            '"Trust, Alpha","tablet",100,"Sept 2024 - Feb 2025"',
+            '"Trust, Alpha","capsule",50,"Sept 2024 - Feb 2025"',
+        ]);
+    });
+
+    it('omits the mode column in national mode and Unit column in unit mode', () => {
+        const nationalCsv = convertTotalsTableToCSV(
+            [{ key: 'National', total: 42, units: [{ unit: 'DDD', quantity: 42 }] }],
+            { mode: 'national', quantityType: 'DDD', periodLabel: 'Nov 2024' }
+        );
+        expect(nationalCsv.split('\n')).toEqual([
+            '"Unit","Quantity","Period"',
+            '"DDD",42,"Nov 2024"',
+        ]);
+
+        const unitCsv = convertTotalsTableToCSV(
+            [{ key: 'tablet', total: 500, units: [{ unit: 'tablet', quantity: 500 }] }],
+            { mode: 'unit', modeLabel: 'Unit', quantityType: 'SCMD Quantity', periodLabel: 'Nov 2024' }
+        );
+        expect(unitCsv.split('\n')).toEqual([
+            '"Unit","Quantity","Period"',
+            '"tablet",500,"Nov 2024"',
+        ]);
+    });
+
+    it('returns empty string for empty data', () => {
+        expect(convertTotalsTableToCSV([])).toBe('');
     });
 });
