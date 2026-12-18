@@ -10,6 +10,7 @@
     import { resultsStore } from '../../../stores/resultsStore';
     import { organisationSearchStore } from '../../../stores/organisationSearchStore';
     import { formatNumber } from '../../../utils/utils';
+    import { convertTotalsTableToCSV, downloadCSV } from '../../../utils/csvExport.js';
     import { processTableDataByMode } from '../lib/analyseData.js';
     import {
         ANALYSIS_SCOPE,
@@ -216,6 +217,27 @@
         scopeFilterDescription
     });
 
+    function handleDownloadCSV() {
+        const latest = latestDateFromData || (sortedMonths.length ? new Date(sortedMonths[sortedMonths.length - 1]) : null);
+        const activeRange = selectedPeriod === 'custom'
+            ? { start: customStartMonth, end: customEndMonth }
+            : getPresetCustomRange(selectedPeriod, sortedMonths, latest);
+        const periodLabel = formatCustomRangeLabel(activeRange.start, activeRange.end);
+        const csv = convertTotalsTableToCSV(groupedData, {
+            mode: selectedMode,
+            modeLabel: getModeDisplayName(selectedMode),
+            quantityType,
+            quantityColumnHeader,
+            periodLabel,
+        });
+        const rangeSlug = !activeRange.start
+            ? selectedPeriod
+            : activeRange.start === activeRange.end
+                ? activeRange.start.slice(0, 7)
+                : `${activeRange.start.slice(0, 7)}_to_${activeRange.end.slice(0, 7)}`;
+        downloadCSV(csv, `totals_${selectedMode}_${rangeSlug}.csv`);
+    }
+
 </script>
 
 <svelte:window on:click={handleWindowClick} on:keydown={handleWindowKeydown} />
@@ -384,10 +406,22 @@
         {/if}
     </div>
     
-    <div class="mb-4">
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <p class="text-sm text-gray-700">
             {@html tableExplainerText}
         </p>
+        {#if groupedData.length > 0}
+            <button
+                type="button"
+                on:click={handleDownloadCSV}
+                class="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-oxford-600 bg-white border border-oxford-200 rounded-md hover:bg-oxford-50 hover:border-oxford-300 transition-colors focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-oxford-400"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Download CSV
+            </button>
+        {/if}
     </div>
     
     <div class="overflow-x-auto">
