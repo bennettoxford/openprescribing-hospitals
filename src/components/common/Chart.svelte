@@ -8,6 +8,14 @@
   import { exportAnalysisDataToCSV, exportMeasureDataToCSV } from '../../utils/csvExport.js';
   import { createChartAnnotations, getXAxisRange } from '../../utils/chartAnnotations.js';
   import {
+    parseProvisionalDateRange,
+    getProvisionalBandBounds,
+    createProvisionalPlotBand,
+    createProvisionalPlotLine,
+    isTimestampProvisional,
+    filterProvisionalData
+  } from '../../utils/provisionalData.js';
+  import {
     EXPORT_CHART_WIDTH,
     EXPORT_MIN_HEIGHT,
     EXPORT_LEGEND_OPTIONS,
@@ -24,6 +32,7 @@
   export let formatTooltipContent = null;
   export let chartOptions = {};
   export let annotations = '[]';
+  export let provisionalDateRange = null;
   export let exportData = null;
 
   const LEGEND_TITLE_BY_MODE = {
@@ -38,6 +47,8 @@
   $: legendTitle = LEGEND_TITLE_BY_MODE[mode] || undefined;
 
   let showAnnotations = true;
+  let showProvisionalData = true;
+  let showProvisionalShading = true;
   let showDownloadModal = false;
 
   $: config.visibleItems = new Set(data.datasets.map(d => d.label));
@@ -52,7 +63,16 @@
     } 
   } = $store || {});
 
-  $: visibleDatasets = data?.datasets?.filter(dataset => {
+  $: fullXAxisRange = getXAxisRange(data?.labels);
+  $: parsedProvisionalRange = parseProvisionalDateRange(provisionalDateRange);
+  $: provisionalBounds = getProvisionalBandBounds(parsedProvisionalRange, fullXAxisRange);
+  $: hasProvisionalData = Boolean(provisionalBounds);
+
+  $: displayData = (!showProvisionalData && hasProvisionalData)
+    ? filterProvisionalData(data, parsedProvisionalRange)
+    : data;
+
+  $: visibleDatasets = displayData?.datasets?.filter(dataset => {
     if (dataset.hidden) return false;
     if (dataset.alwaysVisible) return true;
     return config.visibleItems.has(dataset.label);
@@ -61,7 +81,15 @@
   $: shouldUseBoost = visibleDatasets && visibleDatasets.length > 20 && 
                     config.mode !== 'trust';
 
-  $: xAxisRange = getXAxisRange(data?.labels);
+  $: xAxisRange = showProvisionalData ? fullXAxisRange : getXAxisRange(displayData?.labels);
+
+  $: shouldShowProvisionalShading = showProvisionalData && showProvisionalShading && hasProvisionalData;
+  $: provisionalPlotBands = shouldShowProvisionalShading
+    ? createProvisionalPlotBand(provisionalBounds)
+    : [];
+  $: provisionalPlotLines = shouldShowProvisionalShading
+    ? createProvisionalPlotLine(provisionalBounds, fullXAxisRange)
+    : [];
 
   $: chartAnnotations = showAnnotations
     ? createChartAnnotations(annotations, config.yAxisRange || [0, 100], xAxisRange)
@@ -69,6 +97,14 @@
   
   function toggleAnnotations() {
     showAnnotations = !showAnnotations;
+  }
+
+  function toggleProvisionalData() {
+    showProvisionalData = !showProvisionalData;
+  }
+
+  function toggleProvisionalShading() {
+    showProvisionalShading = !showProvisionalShading;
   }
   
   function handleDownloadCSV() {
@@ -143,6 +179,12 @@
       text: showAnnotations ? 'Hide annotations' : 'Show annotations',
       onclick: () => {
         toggleAnnotations();
+      }
+    }] : []),
+    ...(hasProvisionalData ? [{
+      text: showProvisionalData ? 'Hide provisional data' : 'Show provisional data',
+      onclick: () => {
+        toggleProvisionalData();
       }
     }] : [])
   ];
@@ -321,7 +363,9 @@
         }
       },
       gridLineWidth: 1,
-      gridLineColor: '#e5e7eb'
+      gridLineColor: '#e5e7eb',
+      plotBands: provisionalPlotBands,
+      plotLines: provisionalPlotLines
     },
     yAxis: {
       min: 0,
@@ -441,7 +485,7 @@
           index
         };
         
-        return formatTooltipContent(point)
+        const tooltipHtml = formatTooltipContent(point)
           .map(item => {
             if (item.text) {
               return `<div class="${item.class || ''}">${item.text}</div>`;
@@ -449,6 +493,11 @@
             return `<div class="tooltip-row">${item.label}: ${item.value}</div>`;
           })
           .join('');
+
+        if (showProvisionalData && isTimestampProvisional(this.x, parsedProvisionalRange)) {
+          return `${tooltipHtml}<div class="tooltip-row" style="color: #b45309; font-size: 11px; margin-top: 3px;">Provisional data</div>`;
+        }
+        return tooltipHtml;
       }
     },
     plotOptions: {
@@ -501,41 +550,65 @@
         }
       }
     },
-    series: visibleDatasets.map(dataset => ({
-      name: dataset.label,
-      type: dataset.isRange ? 'arearange' : 'line',
-      data: dataset.isRange 
-        ? dataset.data.map((y, i) => [
-            new Date(data.labels[i]).getTime(),
-            y.lower,
-            y.upper
-          ])
-        : dataset.data.map((y, i) => [
-            new Date(data.labels[i]).getTime(),
-            y
-          ]),
-      isProduct: dataset.isProduct,
-      isOrganisation: dataset.isOrganisation,
-      isProductGroup: dataset.isProductGroup,
-      isUnit: dataset.isUnit,
-      isIngredient: dataset.isIngredient,
-      numerator: dataset.numerator,
-      denominator: dataset.denominator,
-      color: dataset.color,
-      fillOpacity: dataset.fillOpacity,
-      lineWidth: dataset.isRange ? 0 : (dataset.strokeWidth || 2),
-      visible: !dataset.hidden,
-      showInLegend: true,
-      zIndex: dataset.isRange ? 1 : 2,
-      events: {
-        legendItemClick: function(e) {
-          if (dataset.alwaysVisible) {
+    series: [
+      ...(showProvisionalData && hasProvisionalData ? [{
+        id: 'provisional-data-legend',
+        name: 'Provisional data',
+        type: 'arearange',
+        data: [],
+        color: 'rgba(245, 158, 11, 0.28)',
+        fillOpacity: 1,
+        lineWidth: 0,
+        visible: showProvisionalShading,
+        showInLegend: true,
+        legendIndex: -1,
+        enableMouseTracking: false,
+        includeInDataExport: false,
+        boostThreshold: 0,
+        events: {
+          legendItemClick: function(e) {
             e.preventDefault();
+            toggleProvisionalShading();
             return false;
           }
         }
-      }
-    })),
+      }] : []),
+      ...visibleDatasets.map(dataset => ({
+        name: dataset.label,
+        type: dataset.isRange ? 'arearange' : 'line',
+        data: dataset.isRange 
+          ? dataset.data.map((y, i) => [
+              new Date(displayData.labels[i]).getTime(),
+              y.lower,
+              y.upper
+            ])
+          : dataset.data.map((y, i) => [
+              new Date(displayData.labels[i]).getTime(),
+              y
+            ]),
+        isProduct: dataset.isProduct,
+        isOrganisation: dataset.isOrganisation,
+        isProductGroup: dataset.isProductGroup,
+        isUnit: dataset.isUnit,
+        isIngredient: dataset.isIngredient,
+        numerator: dataset.numerator,
+        denominator: dataset.denominator,
+        color: dataset.color,
+        fillOpacity: dataset.fillOpacity,
+        lineWidth: dataset.isRange ? 0 : (dataset.strokeWidth || 2),
+        visible: !dataset.hidden,
+        showInLegend: true,
+        zIndex: dataset.isRange ? 1 : 2,
+        events: {
+          legendItemClick: function(e) {
+            if (dataset.alwaysVisible) {
+              e.preventDefault();
+              return false;
+            }
+          }
+        }
+      }))
+    ],
     annotations: chartAnnotations,
     credits: {
       enabled: true,
@@ -589,6 +662,11 @@
           width: EXPORT_CHART_WIDTH,
           height: EXPORT_MIN_HEIGHT
         },
+        xAxis: {
+          plotBands: shouldShowProvisionalShading
+            ? createProvisionalPlotBand(provisionalBounds, { includeLabel: false })
+            : []
+        },
         legend: EXPORT_LEGEND_OPTIONS,
         credits: {
           enabled: true,
@@ -619,6 +697,35 @@
   }
 
   let isTouchDevice = false;
+  let chartWrapperEl;
+  let infoPopover = null;
+  let hideInfoTimer;
+
+  function openInfoPopover(trigger) {
+    clearTimeout(hideInfoTimer);
+    const wrap = chartWrapperEl.getBoundingClientRect();
+    const rect = trigger.getBoundingClientRect();
+    infoPopover = {
+      left: Math.max(8, rect.right - wrap.left - 260),
+      bottom: wrap.height - (rect.top - wrap.top) + 8
+    };
+  }
+
+  function handleChartPointer(event) {
+    const trigger = event.target?.closest?.('.provisional-info-icon');
+    if (!trigger) return;
+    if (event.type === 'mouseover' || event.type === 'focusin') {
+      openInfoPopover(trigger);
+    } else if (event.type === 'mouseout' || event.type === 'focusout') {
+      hideInfoTimer = setTimeout(() => { infoPopover = null; }, 150);
+    } else if (event.type === 'mousedown') {
+      event.stopPropagation();
+    } else if (event.type === 'click') {
+      event.preventDefault();
+      event.stopPropagation();
+      infoPopover ? (infoPopover = null) : openInfoPopover(trigger);
+    }
+  }
   
   onMount(() => {
     isTouchDevice = ('ontouchstart' in window) || 
@@ -627,7 +734,19 @@
   });
 </script>
 
-<div class="relative w-full" style="height: {dimensions.height}px">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="relative w-full"
+  style="height: {dimensions.height}px"
+  bind:this={chartWrapperEl}
+  on:mouseover={handleChartPointer}
+  on:mouseout={handleChartPointer}
+  on:focusin={handleChartPointer}
+  on:focusout={handleChartPointer}
+  on:mousedown|capture={handleChartPointer}
+  on:click|capture={handleChartPointer}
+  on:keydown={(e) => { if (e.key === 'Escape') infoPopover = null; }}
+>
   <div class="px-3 py-1 text-sm text-gray-700 flex justify-end">
     <div class="flex items-center gap-3">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
@@ -641,6 +760,21 @@
     </div>
   </div>
   <Chart options={finalChartOptions} highcharts={Highcharts} />
+
+  {#if infoPopover}
+    <div
+      role="tooltip"
+      class="absolute z-20 w-[260px] rounded-md shadow-lg bg-white ring-1 ring-black/10 p-3 text-left text-xs text-gray-600 leading-relaxed"
+      style="left: {infoPopover.left}px; bottom: {infoPopover.bottom}px;"
+      on:mouseenter={() => clearTimeout(hideInfoTimer)}
+      on:mouseleave={() => { infoPopover = null; }}
+    >
+      <strong class="font-semibold text-gray-800">Provisional data:</strong>
+      Recent months are subject to change as NHS Trusts update historical submissions. You can hide provisional data via the chart menu (☰). See
+      <a href="/faq/#what-is-provisional-data" class="underline font-semibold text-gray-800 hover:text-oxford-600" target="_blank" rel="noopener noreferrer">the FAQs</a>
+      for more details.
+    </div>
+  {/if}
 </div>
 
 <Modal
@@ -716,5 +850,25 @@
 
   :global(.tooltip .tooltip-row:last-child) {
     margin-bottom: 0;
+  }
+
+  :global(.provisional-info-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: rgba(180, 83, 9, 0.65);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  :global(.provisional-info-icon:hover) {
+    background: #92400e;
   }
 </style>

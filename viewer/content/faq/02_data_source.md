@@ -28,4 +28,17 @@ New data is initially made available as provisional data (see [What is provision
 
 Monthly data within the SCMD is initially published as provisional data. Provisional data is subject to change as Trusts submitting to the SCMD can update historical issues to reflect actual use. This is known as backtracking and affects 45% of the NHS Trusts submitting data to the SCMD. Backtracking is at its greatest in the most recent 3 months of data.  Two months after the close of the financial year - once backtracking is accounted for - data is published as finalised data. 
 
-To see the data available or to read more about how it is made available please refer to the [NHSBSA Open Data Portal](https://opendata.nhsbsa.net/dataset/secondary-care-medicines-data-indicative-price) where the SCMD is hosted. Alternatively we provide a summary of the latest data availability on our [Submission History page](https://hospitals.openprescribing.net/submission-history/).                
+To see the data available or to read more about how it is made available please refer to the [NHSBSA Open Data Portal](https://opendata.nhsbsa.net/dataset/secondary-care-medicines-data-indicative-price) where the SCMD is hosted. Alternatively we provide a summary of the latest data availability on our [Submission History page](https://hospitals.openprescribing.net/submission-history/).
+
+### Can I hide provisional data on charts?
+
+On charts in **Analyse** and **Measures**, the provisional time period is highlighted with a shaded area and marked as **Provisional data** in the legend and tooltips.
+
+To remove the provisional period from a chart completely:
+
+1. Click the menu icon (☰) in the top-right corner of the chart
+2. Select **"Hide provisional data"** from the dropdown menu
+
+To display it again, repeat the same steps and select **"Show provisional data"**.
+
+If you want to keep the provisional data on the chart but remove the background shading, click **"Provisional data"** in the chart legend to toggle the shading on or off.

@@ -19,6 +19,7 @@
   export let maxDate;
   export let orgData;
   export let maxVmpCount = null;
+  export let provisionalDateRange = null;
 
   $: isResultsBoxPopulated = $resultsStore.showResults
     || (urlValidationErrors && urlValidationErrors.length > 0);
@@ -123,6 +124,7 @@
                     bind:this={analysisResults}
                     className="grow"
                     {urlValidationErrors}
+                    {provisionalDateRange}
                 />
             </div>
         </div>

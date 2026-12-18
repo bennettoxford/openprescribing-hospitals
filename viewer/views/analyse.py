@@ -2,7 +2,7 @@ from django.views.generic import TemplateView
 import json
 
 from ..mixins import MaintenanceModeMixin
-from ..utils import get_organisation_data
+from ..utils import get_organisation_data, get_provisional_date_range
 from ..search import MAX_ANALYSIS_VMP_COUNT
 
 
@@ -27,5 +27,6 @@ class AnalyseView(MaintenanceModeMixin, TemplateView):
         }, default=str)
 
         context['max_vmp_count'] = MAX_ANALYSIS_VMP_COUNT
+        context['provisional_date_range'] = json.dumps(get_provisional_date_range())
 
         return context

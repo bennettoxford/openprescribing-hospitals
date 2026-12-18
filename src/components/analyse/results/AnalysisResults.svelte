@@ -44,6 +44,7 @@
 
     export let className = '';
     export let urlValidationErrors = [];
+    export let provisionalDateRange = null;
 
     let selectedData = [];
     let vmps = [];
@@ -672,6 +673,7 @@
                                         data={filteredData.length > 0 ? filteredData : selectedData}
                                         mode={$modeSelectorStore.selectedMode || 'trust'}
                                         formatTooltipContent={customTooltipFormatter}
+                                        {provisionalDateRange}
                                         exportData={{
                                             data: $resultsStore.filteredData && $resultsStore.filteredData.length > 0
                                                 ? $resultsStore.filteredData
