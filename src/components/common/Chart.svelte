@@ -662,6 +662,11 @@
           width: EXPORT_CHART_WIDTH,
           height: EXPORT_MIN_HEIGHT
         },
+        xAxis: {
+          plotBands: shouldShowProvisionalShading
+            ? createProvisionalPlotBand(provisionalBounds, { includeLabel: false })
+            : []
+        },
         legend: EXPORT_LEGEND_OPTIONS,
         credits: {
           enabled: true,
@@ -692,6 +697,35 @@
   }
 
   let isTouchDevice = false;
+  let chartWrapperEl;
+  let infoPopover = null;
+  let hideInfoTimer;
+
+  function openInfoPopover(trigger) {
+    clearTimeout(hideInfoTimer);
+    const wrap = chartWrapperEl.getBoundingClientRect();
+    const rect = trigger.getBoundingClientRect();
+    infoPopover = {
+      left: Math.max(8, rect.right - wrap.left - 260),
+      bottom: wrap.height - (rect.top - wrap.top) + 8
+    };
+  }
+
+  function handleChartPointer(event) {
+    const trigger = event.target?.closest?.('.provisional-info-icon');
+    if (!trigger) return;
+    if (event.type === 'mouseover' || event.type === 'focusin') {
+      openInfoPopover(trigger);
+    } else if (event.type === 'mouseout' || event.type === 'focusout') {
+      hideInfoTimer = setTimeout(() => { infoPopover = null; }, 150);
+    } else if (event.type === 'mousedown') {
+      event.stopPropagation();
+    } else if (event.type === 'click') {
+      event.preventDefault();
+      event.stopPropagation();
+      infoPopover ? (infoPopover = null) : openInfoPopover(trigger);
+    }
+  }
   
   onMount(() => {
     isTouchDevice = ('ontouchstart' in window) || 
@@ -700,7 +734,19 @@
   });
 </script>
 
-<div class="relative w-full" style="height: {dimensions.height}px">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="relative w-full"
+  style="height: {dimensions.height}px"
+  bind:this={chartWrapperEl}
+  on:mouseover={handleChartPointer}
+  on:mouseout={handleChartPointer}
+  on:focusin={handleChartPointer}
+  on:focusout={handleChartPointer}
+  on:mousedown|capture={handleChartPointer}
+  on:click|capture={handleChartPointer}
+  on:keydown={(e) => { if (e.key === 'Escape') infoPopover = null; }}
+>
   <div class="px-3 py-1 text-sm text-gray-700 flex justify-end">
     <div class="flex items-center gap-3">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
@@ -714,6 +760,21 @@
     </div>
   </div>
   <Chart options={finalChartOptions} highcharts={Highcharts} />
+
+  {#if infoPopover}
+    <div
+      role="tooltip"
+      class="absolute z-20 w-[260px] rounded-md shadow-lg bg-white ring-1 ring-black/10 p-3 text-left text-xs text-gray-600 leading-relaxed"
+      style="left: {infoPopover.left}px; bottom: {infoPopover.bottom}px;"
+      on:mouseenter={() => clearTimeout(hideInfoTimer)}
+      on:mouseleave={() => { infoPopover = null; }}
+    >
+      <strong class="font-semibold text-gray-800">Provisional data:</strong>
+      Recent months are subject to change as NHS Trusts update historical submissions. You can hide provisional data via the chart menu (☰). See
+      <a href="/faq/#what-is-provisional-data" class="underline font-semibold text-gray-800 hover:text-oxford-600" target="_blank" rel="noopener noreferrer">the FAQs</a>
+      for more details.
+    </div>
+  {/if}
 </div>
 
 <Modal
@@ -789,5 +850,25 @@
 
   :global(.tooltip .tooltip-row:last-child) {
     margin-bottom: 0;
+  }
+
+  :global(.provisional-info-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: rgba(180, 83, 9, 0.65);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  :global(.provisional-info-icon:hover) {
+    background: #92400e;
   }
 </style>

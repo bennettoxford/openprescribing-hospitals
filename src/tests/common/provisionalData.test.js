@@ -71,15 +71,16 @@ describe('provisionalData', () => {
       const bands = createProvisionalPlotBand(bounds);
       const lines = createProvisionalPlotLine(bounds, xRange);
 
-      expect(bands).toEqual([
-        {
-          id: 'provisional-data-band',
-          from: Date.UTC(2026, 3, 1),
-          to: Date.UTC(2026, 6, 31, 23, 59, 59, 999),
-          color: 'rgba(245, 158, 11, 0.08)',
-          zIndex: 0,
-        },
-      ]);
+      expect(bands).toHaveLength(1);
+      expect(bands[0]).toMatchObject({
+        id: 'provisional-data-band',
+        from: Date.UTC(2026, 3, 1),
+        to: Date.UTC(2026, 6, 31, 23, 59, 59, 999),
+        color: 'rgba(245, 158, 11, 0.08)',
+        zIndex: 0,
+      });
+      expect(bands[0].label).toBeDefined();
+      expect(createProvisionalPlotBand(bounds, { includeLabel: false })[0].label).toBeUndefined();
 
       expect(lines).toHaveLength(1);
       expect(lines[0]).toMatchObject({

@@ -67,18 +67,32 @@ export function getProvisionalBandBounds(provisionalRange, xAxisRange) {
   };
 }
 
-export function createProvisionalPlotBand(bounds) {
+export function createProvisionalPlotBand(bounds, { includeLabel = true } = {}) {
   if (!bounds) {
     return [];
   }
 
-  return [{
+  const band = {
     id: 'provisional-data-band',
     from: bounds.from,
     to: bounds.to,
     color: 'rgba(245, 158, 11, 0.08)',
     zIndex: 0,
-  }];
+  };
+
+  if (includeLabel) {
+    band.label = {
+      text: '<span class="provisional-info-icon" role="button" tabindex="0" aria-label="Provisional data information">i</span>',
+      useHTML: true,
+      align: 'right',
+      verticalAlign: 'bottom',
+      textAlign: 'right',
+      x: -8,
+      y: -8,
+    };
+  }
+
+  return [band];
 }
 
 export function createProvisionalPlotLine(bounds, xAxisRange) {
