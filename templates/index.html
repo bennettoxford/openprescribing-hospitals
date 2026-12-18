@@ -18,23 +18,29 @@
     </div>
 
     <div class="relative px-6 lg:px-8 backdrop-blur-3xl">
-        <div class="mx-auto max-w-5xl py-20 sm:py-28">
+        <div class="mx-auto max-w-5xl py-10 sm:py-12">
             <div class="text-center">
-                <h1 class="text-4xl font-bold tracking-tight text-oxford-900 sm:text-6xl mb-6">
+                <h1 class="text-4xl font-bold tracking-tight text-oxford-900 sm:text-6xl mb-4">
                     OpenPrescribing Hospitals
                 </h1>
                 
-                <p class="text-xl sm:text-2xl text-oxford-600 font-medium mb-8 max-w-3xl mx-auto">
+                <p class="text-xl sm:text-2xl text-oxford-600 font-medium mb-6 max-w-3xl mx-auto">
                     Explore, analyse and compare hospital medicines data from NHS Trusts across England
                 </p>
-            
+
+                <p class="text-sm text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    <span class="font-medium text-oxford-800">How to cite:</span>
+                    If you use our primary care data or graphs, please cite OpenPrescribing, Bennett Institute for Applied Data Science, University of Oxford. If you use OpenPrescribing Hospitals, please cite our
+                    <a href="{% url 'viewer:about' %}#citation" class="text-oxford-600 hover:text-oxford-700 underline underline-offset-2">platform paper</a>.
+                    This helps others find our work and tools.
+                </p>
             </div>
         </div>
     </div>
 </section>
 
 <!-- Features Section -->
-<section class="py-16 bg-gray-50">
+<section class="py-10 sm:py-12 bg-gray-50">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div class="group bg-white rounded-xl shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden border border-gray-100 hover:border-oxford-100">
