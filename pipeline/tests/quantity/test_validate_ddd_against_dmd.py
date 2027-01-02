@@ -13,6 +13,11 @@ from pipeline.quantity.validate_ddd_against_dmd import (
     "dmd_unit,who_unit,expected_factor",
     [
         ("gram", "g", 1.0),
+        ("gram", "mg", 1000.0),
+        ("gram", "mcg", 1000000.0),
+        ("milligram", "mg", 1.0),
+        ("milligram", "g", 0.001),
+        ("milligram", "mcg", 1000.0),
         ("mg", "mg", 1.0),
         ("mg", "g", 0.001),
         ("mg", "mcg", 1000.0),
@@ -45,6 +50,7 @@ def test_unknown_unit_pair_is_not_guessed():
 def test_converts_dmd_value_to_who_unit():
     assert convert_dmd_ddd_value(1500, "mg", "g") == 1.5
     assert convert_dmd_ddd_value(250, "microgram", "mg") == 0.25
+    assert convert_dmd_ddd_value(1, "gram", "mg") == 1000.0
     assert convert_dmd_ddd_value(2, "unit", "TU") == 0.002
 
 
