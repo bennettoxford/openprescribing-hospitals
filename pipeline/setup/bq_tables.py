@@ -2185,3 +2185,30 @@ VMP_STRENGTH_OVERRIDES_TABLE_SPEC = TableSpec(
     ],
     cluster_fields=["vmp_code"],
 )
+
+DDD_DMD_VALIDATION_TABLE_SPEC = TableSpec(
+    project_id=PROJECT_ID,
+    dataset_id=DATASET_ID,
+    table_id=DDD_DMD_VALIDATION_TABLE_ID,
+    description="Audit comparison of dm+d supplementary DDD values against selected WHO DDD values, with explicit unit conversion and comparison status",
+    schema=[
+        bigquery.SchemaField("vmp_code", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("vmp_name", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("atc_code", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("dmd_ddd_value", "FLOAT", mode="REQUIRED"),
+        bigquery.SchemaField("dmd_ddd_uom_code", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("dmd_ddd_unit", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("who_ddd_value", "FLOAT", mode="NULLABLE"),
+        bigquery.SchemaField("who_ddd_unit", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("who_route_code", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("atc_is_mapped", "BOOLEAN", mode="REQUIRED"),
+        bigquery.SchemaField("can_calculate_ddd", "BOOLEAN", mode="NULLABLE"),
+        bigquery.SchemaField("ddd_calculation_logic", "STRING", mode="NULLABLE"),
+        bigquery.SchemaField("conversion_factor", "FLOAT", mode="NULLABLE"),
+        bigquery.SchemaField("dmd_ddd_in_who_unit", "FLOAT", mode="NULLABLE"),
+        bigquery.SchemaField("absolute_difference", "FLOAT", mode="NULLABLE"),
+        bigquery.SchemaField("relative_difference_percent", "FLOAT", mode="NULLABLE"),
+        bigquery.SchemaField("comparison_status", "STRING", mode="REQUIRED"),
+    ],
+    cluster_fields=["comparison_status", "vmp_code"],
+)
