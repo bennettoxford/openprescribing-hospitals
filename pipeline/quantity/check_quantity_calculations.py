@@ -16,6 +16,7 @@ from pipeline.atc_ddd.ddd_comments.handle_ddd_comments_expressed_as import handl
 from pipeline.atc_ddd.ddd_comments.import_ddd_combined_products import import_ddd_combined_products
 from pipeline.atc_ddd.ddd_comments.populate_ddd_combined_products_logic import populate_ddd_combined_products_logic
 from pipeline.atc_ddd.ddd_comments.apply_ddd_combined_products_logic import apply_ddd_combined_products_logic
+from pipeline.quantity.validate_ddd_pipeline_checks import validate_ddd_pipeline_checks
 
 
 @flow(name="Check Quantity Calculations")
@@ -36,6 +37,7 @@ def check_quantity_calculations():
     import_ddd_combined_products()
     populate_ddd_combined_products_logic()
     apply_ddd_combined_products_logic()
+    validate_ddd_pipeline_checks()
 
 
 if __name__ == "__main__":
