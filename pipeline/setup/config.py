@@ -42,3 +42,5 @@ DDD_ROUTE_COMMENTS_TABLE_ID = "ddd_route_comments"
 VMP_STRENGTH_OVERRIDES_TABLE_ID = "vmp_strength_overrides"
 WHO_DDD_COMBINED_PRODUCTS_TABLE_ID = "who_ddd_combined_products"
 DDD_COMBINED_PRODUCTS_LOGIC_TABLE_ID = "ddd_combined_products_logic"
+
+DDD_DMD_VALIDATION_TABLE_ID = "ddd_dmd_validation"
