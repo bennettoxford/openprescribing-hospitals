@@ -13,6 +13,11 @@ from pipeline.utils.utils import get_bigquery_client
 # Keep this explicit: an unknown pair must remain non-comparable, not be guessed.
 DDD_UNIT_CONVERSIONS = {
     ("gram", "g"): 1.0,
+    ("gram", "mg"): 1000.0,
+    ("gram", "mcg"): 1000000.0,
+    ("milligram", "mg"): 1.0,
+    ("milligram", "g"): 0.001,
+    ("milligram", "mcg"): 1000.0,
     ("mg", "mg"): 1.0,
     ("mg", "g"): 0.001,
     ("mg", "mcg"): 1000.0,
