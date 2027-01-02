@@ -58,8 +58,11 @@ converted AS (
   SELECT
     dmd_ddd_rows.*,
     rules.conversion_factor,
-    dmd_ddd_rows.dmd_ddd_value * rules.conversion_factor
-      AS dmd_ddd_in_who_unit
+    CASE
+      WHEN dmd_ddd_rows.atc_is_mapped
+      THEN dmd_ddd_rows.dmd_ddd_value * rules.conversion_factor
+      ELSE NULL
+    END AS dmd_ddd_in_who_unit
   FROM dmd_ddd_rows
   LEFT JOIN unit_conversion_rules AS rules
     ON LOWER(TRIM(dmd_ddd_rows.dmd_ddd_unit)) = rules.dmd_unit
